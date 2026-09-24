@@ -3,7 +3,7 @@
 // Frontend conectado ao backend via API REST
 // =============================================
 
-const API = window.location.origin;
+const API = 'http://localhost:3000';
 
 let logado = false;
 
