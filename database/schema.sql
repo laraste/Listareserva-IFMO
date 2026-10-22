@@ -19,6 +19,21 @@ CREATE TABLE IF NOT EXISTS usuarios (
     UNIQUE KEY unique_matricula (matricula)
 ) ENGINE=InnoDB;
 
+-- Tabela de reservas de refeicao (almoco/jantar) por usuario
+CREATE TABLE IF NOT EXISTS reservas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    tipo_refeicao ENUM('almoco', 'jantar') NOT NULL,
+    data_reserva DATE NOT NULL,
+    status ENUM('confirmada', 'cancelada') DEFAULT 'confirmada',
+    KEY idx_usuario (usuario_id),
+    UNIQUE KEY unique_reserva (usuario_id, tipo_refeicao, data_reserva),
+    CONSTRAINT fk_reservas_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
 -- Tabela de administradores do sistema
 CREATE TABLE IF NOT EXISTS administradores (
     id INT AUTO_INCREMENT PRIMARY KEY,

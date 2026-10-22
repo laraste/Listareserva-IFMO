@@ -3,7 +3,7 @@
 // Frontend conectado ao backend via API REST
 // =============================================
 
-const API = 'http://localhost:3000';
+const API = '';
 
 let logado = false;
 
@@ -33,7 +33,7 @@ async function carregarResultados() {
     tbody.innerHTML = '';
 
     if (data.reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3">Nenhuma reserva encontrada</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4">Nenhuma reserva encontrada</td></tr>';
       return;
     }
 
@@ -43,6 +43,7 @@ async function carregarResultados() {
           <td>${item.nome}</td>
           <td>${item.matricula}</td>
           <td>${item.prioridade}</td>
+          <td>${item.tipo_refeicao === 'almoco' ? 'Almoço' : 'Jantar'}</td>
         </tr>`;
       tbody.innerHTML += row;
     });
@@ -62,7 +63,7 @@ async function carregarAdmin() {
     tbody.innerHTML = '';
 
     if (reservas.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3">Nenhuma reserva encontrada</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5">Nenhuma reserva encontrada</td></tr>';
       return;
     }
 
@@ -72,6 +73,8 @@ async function carregarAdmin() {
           <td>${item.nome}</td>
           <td>${item.matricula}</td>
           <td>${item.prioridade}</td>
+          <td>${item.tipo_refeicao === 'almoco' ? 'Almoço' : 'Jantar'}</td>
+          <td>${item.status}</td>
         </tr>`;
       tbody.innerHTML += row;
     });
@@ -93,6 +96,7 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
   const nome = document.getElementById('nome').value.trim();
   const matricula = document.getElementById('matricula').value.trim();
   const prioridade = document.getElementById('prioridade').value;
+  const tipo_refeicao = document.getElementById('tipoRefeicao').value;
 
   if (!nome || !matricula) {
     alert('Preencha todos os campos!');
@@ -103,7 +107,7 @@ document.getElementById('formCadastro').addEventListener('submit', async (e) => 
     const res = await fetch(`${API}/api/reservas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nome, matricula, prioridade })
+      body: JSON.stringify({ nome, matricula, prioridade, tipo_refeicao })
     });
     const data = await res.json();
 
@@ -220,14 +224,22 @@ window.gerarRelatorio = async function () {
     const data = await res.json();
 
     let relatorio = ` RELATÓRIO DO DIA\n\n`;
-    relatorio += `Total de inscritos: ${data.total}\n`;
-    relatorio += `Refeições disponíveis: ${data.refeicoes}\n\n`;
-    relatorio += `Alunos que vão almoçar:\n`;
+    relatorio += `Refeições disponíveis (por tipo): ${data.refeicoes}\n\n`;
 
-    if (data.selecionados.length === 0) {
+    relatorio += `Almoço - Total: ${data.almoco.total}\n`;
+    if (data.almoco.selecionados.length === 0) {
+      relatorio += `Nenhum aluno selecionado.\n`;
+    } else {
+      data.almoco.selecionados.forEach((item, i) => {
+        relatorio += `${i + 1}. ${item.nome} (${item.matricula}) - [${item.prioridade}]\n`;
+      });
+    }
+
+    relatorio += `\nJantar - Total: ${data.jantar.total}\n`;
+    if (data.jantar.selecionados.length === 0) {
       relatorio += `Nenhum aluno selecionado.`;
     } else {
-      data.selecionados.forEach((item, i) => {
+      data.jantar.selecionados.forEach((item, i) => {
         relatorio += `${i + 1}. ${item.nome} (${item.matricula}) - [${item.prioridade}]\n`;
       });
     }
@@ -316,31 +328,32 @@ window.exportarPDF = async function () {
     y += 12;
     doc.setFontSize(12);
     doc.setFont(undefined, 'normal');
-    textoCentralizado(`Total de inscritos: ${data.total}`, y);
-    y += 8;
-    textoCentralizado(`Refeições disponíveis: ${data.refeicoes}`, y);
-    y += 12;
-    textoCentralizado("Alunos que vão almoçar:", y, 14, true);
-    y += 10;
+    textoCentralizado(`Refeições disponíveis (por tipo): ${data.refeicoes}`, y);
+    y += 14;
 
-    doc.setFontSize(11);
-    doc.setFont(undefined, 'normal');
-
-    if (data.selecionados.length === 0) {
-      textoCentralizado("Nenhum aluno selecionado.", y);
-      y += 10;
-    } else {
-      data.selecionados.forEach((item, i) => {
+    function secaoRefeicao(titulo, secao, yPos) {
+      textoCentralizado(titulo, yPos, 14, true);
+      yPos += 10;
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'normal');
+      if (secao.selecionados.length === 0) {
+        textoCentralizado("Nenhum aluno selecionado.", yPos);
+        return yPos + 10;
+      }
+      secao.selecionados.forEach((item, i) => {
         const linha = `${i + 1}. ${item.nome} (${item.matricula}) - [${item.prioridade}]`;
-        const marginLeft = 15;
-        if (y > doc.internal.pageSize.getHeight() - 20) {
+        if (yPos > doc.internal.pageSize.getHeight() - 20) {
           doc.addPage();
-          y = 20;
+          yPos = 20;
         }
-        doc.text(linha, marginLeft, y);
-        y += 8;
+        doc.text(linha, 15, yPos);
+        yPos += 8;
       });
+      return yPos + 6;
     }
+
+    y = secaoRefeicao(`ALMOÇO - Total: ${data.almoco.total}`, data.almoco, y);
+    y = secaoRefeicao(`JANTAR - Total: ${data.jantar.total}`, data.jantar, y);
 
     doc.save('relatorio_reservas.pdf');
   } catch (err) {

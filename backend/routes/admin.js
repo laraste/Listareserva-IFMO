@@ -2,6 +2,23 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 
+// Monta a lista de reservas de um tipo, cortada no limite disponivel
+async function listarSelecionadas(tipo, limite) {
+  const [reservas] = await pool.query(
+    `
+    SELECT r.tipo_refeicao, u.nome, u.matricula, u.prioridade
+      FROM reservas r
+      INNER JOIN usuarios u ON u.id = r.usuario_id
+     WHERE r.tipo_refeicao = ? AND r.status = 'confirmada'
+     ORDER BY u.prioridade = 'sim' DESC, r.id ASC`,
+    [tipo]
+  );
+  return {
+    total: reservas.length,
+    selecionados: reservas.slice(0, limite)
+  };
+}
+
 // POST /api/admin/login
 router.post('/login', async (req, res) => {
   const { email, senha } = req.body;
@@ -58,18 +75,22 @@ router.put('/refeicoes', async (req, res) => {
   }
 });
 
-// GET /api/admin/relatorio
+// GET /api/admin/relatorio → relatorio por tipo de refeicao
 router.get('/relatorio', async (req, res) => {
   try {
-    const [reservas] = await pool.query(
-      'SELECT * FROM usuarios ORDER BY prioridade = "sim" DESC, data_cadastro ASC'
-    );
     const [config] = await pool.query(
       'SELECT refeicoes_disponiveis FROM configuracao WHERE id = 1'
     );
     const limite = config[0]?.refeicoes_disponiveis || 0;
-    const selecionados = reservas.slice(0, limite);
-    res.json({ total: reservas.length, refeicoes: limite, selecionados });
+
+    const almoco = await listarSelecionadas('almoco', limite);
+    const jantar = await listarSelecionadas('jantar', limite);
+
+    res.json({
+      refeicoes: limite,
+      almoco,
+      jantar
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Erro ao gerar relatorio' });

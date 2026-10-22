@@ -1,4 +1,19 @@
+# Dependências
 node_modules/
+
+# Ambiente
 .env
+
+# Runtime / distribuição do Node
+node-v*/
+node.zip
+*.zip
+
+# Logs e SO
 *.log
 .DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/

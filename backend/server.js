@@ -13,16 +13,16 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Arquivos estáticos (frontend)
-app.use(express.static(path.join(__dirname, '..', 'FINAL', 'RESERVA')));
+// Arquivos estaticos (frontend)
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 // Rotas da API
 app.use('/api/reservas', reservasRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Rota principal → index.html
+// Rota principal -> index.html
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '..', 'FINAL', 'RESERVA', 'definitivo1.html'));
+  res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
 });
 
 // Iniciar servidor

@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lista de Reserva IFRN</title>
-  <link rel="stylesheet" href="definitivo1.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <header>
-    <img src="Ca.png" alt="Logo Caracol" class="logo" />
+    <img src="logo.png" alt="Logo Caracol" class="logo" />
     <h1>Lista de Reserva de Refeição - IFRN</h1>
   </header>
 
@@ -50,6 +50,13 @@
             <option value="nao">Não</option>
           </select>
         </div>
+        <div class="prioridade">
+          <label for="tipoRefeicao">Refeição:</label>
+          <select id="tipoRefeicao">
+            <option value="almoco">Almoço</option>
+            <option value="jantar">Jantar</option>
+          </select>
+        </div>
         <div class="botoes">
           <button type="submit" class="cadastrar">Cadastrar</button>
           <button type="reset" class="cancelar">Cancelar</button>
@@ -67,6 +74,7 @@
             <th>Nome</th>
             <th>Matrícula</th>
             <th>Prioridade</th>
+            <th>Refeição</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -111,6 +119,8 @@
             <th>Nome</th>
             <th>Matrícula</th>
             <th>Prioridade</th>
+            <th>Refeição</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody></tbody>
