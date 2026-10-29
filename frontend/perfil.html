@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil | Reserva IFRN</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/perfil.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="mascot"></span>
+      <span>Reserva <small>IFRN</small></span>
+    </a>
+
+    <nav class="navigation">
+      <a href="index.html" class="nav-link">
+        <i class="bx bx-home-alt-2"></i> Início
+      </a>
+      <a href="lista.html" class="nav-link">
+        <i class="bx bx-food-menu"></i> Lista de espera
+      </a>
+      <a href="posicao.html" class="nav-link">
+        <i class="bx bx-list-ol"></i> Minha posição
+      </a>
+      <a href="perfil.html" class="nav-link active">
+        <i class="bx bx-user"></i> Perfil
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="notice">
+        <span class="notice-icon">
+          <i class="bx bx-info-circle"></i>
+        </span>
+        <strong>Lista de reserva</strong>
+        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+      </div>
+
+      <div class="sidebar-user">
+        <span class="avatar avatar-small">E</span>
+        <div>
+          <strong>Estudante IFRN</strong>
+          <small>Conta institucional</small>
+        </div>
+        <i class="bx bx-chevron-right"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <button class="mobile-menu" id="mobileMenu"
+      aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <header class="page-header">
+      <h1>Perfil</h1>
+      <p>Dados básicos da conta estudantil.</p>
+    </header>
+
+    <div class="profile-grid">
+      <section class="card student-card">
+        <div class="student-header">
+          <div class="avatar avatar-large">E</div>
+
+          <div class="student-heading">
+            <h2>Estudante IFRN</h2>
+            <p>Matrícula 1541••••</p>
+          </div>
+
+          <span class="institution-badge">
+            <i class="bx bx-shield-quarter"></i>
+            Dados institucionais
+          </span>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span>Nome</span>
+            <strong>Estudante IFRN</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Matrícula</span>
+            <strong>1541••••</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Campus</span>
+            <strong>Mossoró</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Curso</span>
+            <strong>Informática</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card session-card">
+        <span class="session-icon">
+          <i class="bx bx-log-out"></i>
+        </span>
+
+        <h2>Sessão</h2>
+        <p>Encerre o acesso neste dispositivo.</p>
+
+        <button class="logout-button" id="logoutButton">
+          <i class="bx bx-log-out"></i>
+          Sair da conta
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" hidden>
+    A saída da conta precisa ser conectada ao sistema de autenticação.
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const logoutButton = document.getElementById("logoutButton");
+    const toast = document.getElementById("toast");
+
+    mobileMenu.addEventListener("click", () => {
+      const aberto = sidebar.classList.toggle("sidebar-open");
+
+      mobileMenu.setAttribute("aria-expanded", String(aberto));
+      mobileMenu.setAttribute(
+        "aria-label",
+        aberto ? "Fechar menu" : "Abrir menu"
+      );
+    });
+
+    logoutButton.addEventListener("click", () => {
+      toast.hidden = false;
+
+      setTimeout(() => {
+        toast.hidden = true;
+      }, 4000);
+    });
+  </script>
+</body>
+</html>

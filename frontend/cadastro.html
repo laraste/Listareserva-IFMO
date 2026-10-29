@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro na lista | Reserva IFRN</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/cadastro.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="mascot"></span>
+      <span>Reserva <small>IFRN</small></span>
+    </a>
+
+    <nav class="navigation" aria-label="Navegação principal">
+      <a href="index.html" class="nav-link">
+        <i class="bx bx-home-alt-2"></i><span>Início</span>
+      </a>
+      <a href="lista.html" class="nav-link active">
+        <i class="bx bx-food-menu"></i><span>Lista de espera</span>
+      </a>
+      <a href="posicao.html" class="nav-link">
+        <i class="bx bx-list-ol"></i><span>Minha posição</span>
+      </a>
+      <a href="perfil.html" class="nav-link">
+        <i class="bx bx-user"></i><span>Perfil</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="notice">
+        <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
+        <strong>Lista de reserva</strong>
+        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+      </div>
+
+      <div class="sidebar-user">
+        <span class="avatar">E</span>
+        <div>
+          <strong>Estudante IFRN</strong>
+          <small>Conta institucional</small>
+        </div>
+        <i class="bx bx-chevron-right"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <button class="mobile-menu" id="mobileMenu"
+      type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <a href="lista.html" class="back-link">
+      <i class="bx bx-arrow-back"></i>
+      Voltar para a lista de espera
+    </a>
+
+    <header class="page-header">
+      <span class="eyebrow">NOVA SOLICITAÇÃO</span>
+      <h1>Cadastro na lista de espera</h1>
+      <p>Confira a refeição escolhida e informe sua condição de prioridade.</p>
+    </header>
+
+    <section class="registration-card" id="registrationCard">
+      <div class="meal-summary">
+        <span class="meal-icon" id="mealIcon">
+          <i class="bx bx-sun"></i>
+        </span>
+        <div>
+          <span class="summary-label">REFEIÇÃO SELECIONADA</span>
+          <h2 id="mealName">Almoço</h2>
+          <p id="mealTime">12h às 12h20</p>
+        </div>
+        <span class="period-badge" id="periodBadge">PERÍODO 1</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <form id="registrationForm">
+        <fieldset class="priority-field">
+          <legend>Você possui algum critério de prioridade?</legend>
+          <p class="field-description">
+            Selecione uma opção para continuar com a solicitação.
+          </p>
+
+          <label class="option-card">
+            <input type="radio" name="priority" value="sim" required>
+            <span class="custom-radio"></span>
+            <span class="option-content">
+              <strong>Sim, possuo prioridade</strong>
+              <small>Atendo a pelo menos um critério de prioridade.</small>
+            </span>
+            <i class="bx bx-shield-quarter option-icon"></i>
+          </label>
+
+          <label class="option-card">
+            <input type="radio" name="priority" value="nao" required>
+            <span class="custom-radio"></span>
+            <span class="option-content">
+              <strong>Não possuo prioridade</strong>
+              <small>Desejo participar da lista geral.</small>
+            </span>
+            <i class="bx bx-list-ul option-icon"></i>
+          </label>
+
+          <p class="priority-help">
+            <i class="bx bx-info-circle"></i>
+            No sistema real, os critérios serão conferidos pelo sistema institucional.
+          </p>
+        </fieldset>
+
+        <div class="form-error" id="formError" role="alert" hidden>
+          Selecione uma opção antes de enviar.
+        </div>
+
+        <button type="submit" class="submit-button">
+          Enviar solicitação <i class="bx bx-right-arrow-alt"></i>
+        </button>
+
+        <p class="form-footnote">
+          O envio neste protótipo é apenas demonstrativo e não registra uma inscrição real.
+        </p>
+      </form>
+    </section>
+
+    <section class="success-card" id="successCard" role="status" hidden>
+      <div class="success-icon">
+        <i class="bx bx-check"></i>
+      </div>
+
+      <span class="eyebrow">SOLICITAÇÃO ENVIADA</span>
+      <h2>Pronto! Sua solicitação foi enviada.</h2>
+      <p>
+        Você concluiu a etapa demonstrativa de cadastro para o
+        <strong id="successMeal">almoço</strong>.
+        A posição na lista só poderá ser consultada após a integração com o sistema institucional.
+      </p>
+
+      <div class="success-summary">
+        <span>Refeição</span>
+        <strong id="successMealSummary">Almoço</strong>
+        <span>Prioridade selecionada</span>
+        <strong id="successPriority">Sim</strong>
+      </div>
+
+      <a href="posicao.html" class="submit-button">
+        Ir para minha posição <i class="bx bx-right-arrow-alt"></i>
+      </a>
+
+      <a href="lista.html" class="secondary-link">
+        Voltar para a lista de espera
+      </a>
+    </section>
+
+    <footer class="page-footer">
+      Reserva IFRN <span>•</span> Lista de espera do campus
+    </footer>
+  </main>
+
+  <script>
+    
+const params = new URLSearchParams(window.location.search);
+const refeicao = params.get("refeicao");
+const jantar = refeicao === "jantar";
+
+const mealName = document.getElementById("mealName");
+const mealTime = document.getElementById("mealTime");
+const mealIcon = document.getElementById("mealIcon");
+const periodBadge = document.getElementById("periodBadge");
+
+if (jantar) {
+  mealName.textContent = "Jantar";
+  mealTime.textContent = "18h às 18h20";
+  mealIcon.innerHTML = '<i class="bx bx-moon"></i>';
+  periodBadge.textContent = "PERÍODO 2";
+} else {
+  mealName.textContent = "Almoço";
+  mealTime.textContent = "12h às 12h20";
+  mealIcon.innerHTML = '<i class="bx bx-sun"></i>';
+  periodBadge.textContent = "PERÍODO 1";
+}
+
+const registrationForm = document.getElementById("registrationForm");
+const registrationCard = document.getElementById("registrationCard");
+const successCard = document.getElementById("successCard");
+const formError = document.getElementById("formError");
+
+registrationForm.addEventListener("change", () => {
+  formError.hidden = true;
+});
+
+registrationForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const selected = registrationForm.querySelector(
+    'input[name="priority"]:checked'
+  );
+
+  if (!selected) {
+    formError.hidden = false;
+    return;
+  }
+
+  const chave = "reservaIFRN";
+  let solicitacoes = [];
+
+  try {
+    solicitacoes = JSON.parse(localStorage.getItem(chave) || "[]");
+
+    if (!Array.isArray(solicitacoes)) {
+      solicitacoes = [];
+    }
+  } catch (error) {
+    solicitacoes = [];
+  }
+
+  const nomeRefeicao = jantar ? "jantar" : "almoco";
+
+  // Verifica se já existe solicitação para essa refeição.
+  const jaExiste = solicitacoes.some(
+    (item) => item.refeicao === nomeRefeicao
+  );
+
+  if (jaExiste) {
+    alert("Você já possui uma solicitação para essa refeição.");
+    window.location.href = "posicao.html";
+    return;
+  }
+
+  // Registra os dados da solicitação.
+  const novaSolicitacao = {
+    id: Date.now(),
+    refeicao: nomeRefeicao,
+    prioridade: selected.value,
+    dataInscricao: new Date().toISOString()
+  };
+
+  solicitacoes.push(novaSolicitacao);
+
+  try {
+    localStorage.setItem(chave, JSON.stringify(solicitacoes));
+  } catch (error) {
+    alert("Não foi possível salvar a solicitação neste navegador.");
+    return;
+  }
+
+  // Atualiza a confirmação.
+  document.getElementById("successMeal").textContent =
+    jantar ? "jantar" : "almoço";
+
+  document.getElementById("successMealSummary").textContent =
+    jantar ? "Jantar" : "Almoço";
+
+  document.getElementById("successPriority").textContent =
+    selected.value === "sim"
+      ? "Sim — opção selecionada"
+      : "Não — lista geral";
+
+  registrationCard.hidden = true;
+  successCard.hidden = false;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+// Menu lateral em telas pequenas.
+document.getElementById("mobileMenu").addEventListener("click", () => {
+  const sidebar = document.getElementById("sidebar");
+  const menuButton = document.getElementById("mobileMenu");
+  const opened = sidebar.classList.toggle("sidebar-open");
+
+  menuButton.setAttribute("aria-expanded", String(opened));
+  menuButton.setAttribute(
+    "aria-label",
+    opened ? "Fechar menu" : "Abrir menu"
+  );
+});
+
+  </script>
+</body>
+</html>

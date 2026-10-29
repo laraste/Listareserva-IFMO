@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administração | Reserva IFRN</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="brand-symbol"><i class="bx bx-food-menu"></i></span>
+      <span>Reserva <small>IFRN</small></span>
+    </a>
+
+    <nav class="navigation" aria-label="Navegação principal">
+      <a href="index.html" class="nav-link">
+        <i class="bx bx-home-alt-2"></i><span>Início</span>
+      </a>
+      <a href="lista.html" class="nav-link">
+        <i class="bx bx-food-menu"></i><span>Lista de espera</span>
+      </a>
+      <a href="posicao.html" class="nav-link">
+        <i class="bx bx-list-ol"></i><span>Minha posição</span>
+      </a>
+      <a href="perfil.html" class="nav-link">
+        <i class="bx bx-user"></i><span>Perfil</span>
+      </a>
+      <a href="admin.html" class="nav-link active">
+        <i class="bx bx-shield-quarter"></i><span>Administração</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="notice">
+        <i class="bx bx-info-circle"></i>
+        <strong>Área administrativa</strong>
+        <p>Confira os dados antes de alterar vagas ou limpar uma lista.</p>
+      </div>
+      <div class="sidebar-user">
+        <span class="avatar">A</span>
+        <div>
+          <strong>Administrador</strong>
+          <small>Painel de gestão</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <button class="mobile-menu" id="mobileMenu" type="button"
+      aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">RESERVA IFRN</span>
+        <h1>Painel administrativo</h1>
+        <p>Gerencie as vagas, acompanhe as inscrições e gere relatórios.</p>
+      </div>
+      <div class="date-chip">
+        <i class="bx bx-calendar"></i>
+        <span id="currentDate"></span>
+      </div>
+    </header>
+
+    <section class="stats-grid" aria-label="Resumo das inscrições">
+      <article class="stat-card">
+        <span class="stat-icon"><i class="bx bx-users"></i></span>
+        <p>Total de solicitações</p>
+        <strong id="totalRequests">0</strong>
+        <small>Almoço e jantar</small>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon lunch-color"><i class="bx bx-sun"></i></span>
+        <p>Solicitações de almoço</p>
+        <strong id="lunchRequests">0</strong>
+        <small>Inscrições registradas</small>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon dinner-color"><i class="bx bx-moon"></i></span>
+        <p>Solicitações de jantar</p>
+        <strong id="dinnerRequests">0</strong>
+        <small>Inscrições registradas</small>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2><i class="bx bx-slider-alt"></i> Configurar vagas</h2>
+          <p>Defina o número de vagas de cada refeição.</p>
+        </div>
+      </div>
+
+      <form id="vacancyForm" class="vacancy-grid">
+        <label class="field-card">
+          <span class="field-title"><i class="bx bx-sun"></i> Almoço</span>
+          <span class="field-description">Período de inscrição: 12h às 12h20</span>
+          <span class="input-label" for="lunchVacancies">Quantidade de vagas</span>
+          <input id="lunchVacancies" type="number" min="0" step="1" required value="0">
+        </label>
+
+        <label class="field-card">
+          <span class="field-title"><i class="bx bx-moon"></i> Jantar</span>
+          <span class="field-description">Período de inscrição: 18h às 18h20</span>
+          <span class="input-label" for="dinnerVacancies">Quantidade de vagas</span>
+          <input id="dinnerVacancies" type="number" min="0" step="1" required value="0">
+        </label>
+
+        <div class="form-actions">
+          <button class="primary-button" type="submit">
+            <i class="bx bx-save"></i> Salvar quantidades
+          </button>
+          <span id="vacancyMessage" class="inline-message" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading section-heading-wrap">
+        <div>
+          <h2><i class="bx bx-file"></i> Relatórios e listas</h2>
+          <p>Consulte os registros por refeição e exporte a lista.</p>
+        </div>
+        <button class="secondary-button" id="reportButton" type="button">
+          <i class="bx bx-bar-chart-alt-2"></i> Gerar relatório
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <label class="filter-label" for="mealFilter">Refeição</label>
+        <select id="mealFilter">
+          <option value="almoco">Almoço</option>
+          <option value="jantar">Jantar</option>
+        </select>
+        <button class="secondary-button" id="refreshButton" type="button">
+          <i class="bx bx-refresh"></i> Atualizar
+        </button>
+        <button class="primary-button" id="exportButton" type="button">
+          <i class="bx bx-download"></i> Exportar para Word
+        </button>
+      </div>
+
+      <div class="table-summary" id="listSummary"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Posição*</th>
+              <th>Matrícula</th>
+              <th>Nome</th>
+              <th>Curso</th>
+              <th>Prioridade</th>
+              <th>Data da inscrição</th>
+            </tr>
+          </thead>
+          <tbody id="requestsTable">
+            <tr>
+              <td colspan="6" class="empty-cell">
+                Nenhuma solicitação salva neste navegador.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        * A posição exibida nesta versão é provisória. A posição oficial depende
+        das regras da fila e dos dados do sistema institucional.
+      </p>
+    </section>
+
+    <section class="panel report-panel" id="reportPanel" hidden>
+      <div class="section-heading">
+        <div>
+          <h2><i class="bx bx-bar-chart-alt-2"></i> Resumo do relatório</h2>
+          <p>Dados calculados a partir das solicitações disponíveis.</p>
+        </div>
+      </div>
+      <div id="reportContent" class="report-content"></div>
+      <button class="secondary-button" id="closeReport" type="button">
+        Fechar relatório
+      </button>
+    </section>
+
+    <section class="panel danger-panel">
+      <div class="danger-heading">
+        <span class="danger-icon"><i class="bx bx-error-circle"></i></span>
+        <div>
+          <h2>Resetar lista de espera</h2>
+          <p>Remove as solicitações da refeição selecionada neste protótipo.</p>
+        </div>
+      </div>
+      <button class="danger-button" id="resetButton" type="button">
+        <i class="bx bx-trash"></i> Resetar lista selecionada
+      </button>
+      <p class="danger-note">
+        Esta ação é irreversível. Na versão integrada, o reset deverá ser
+        autorizado pelo servidor e registrado em log administrativo.
+      </p>
+    </section>
+
+    <footer class="page-footer">
+      Reserva IFRN <span>•</span> Painel administrativo
+    </footer>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

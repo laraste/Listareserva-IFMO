@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de espera | Reserva IFRN</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/lista.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="brand">
+      <span class="mascot"></span>
+      <span>Reserva <small>IFRN</small></span>
+    </a>
+
+    <nav class="navigation" aria-label="Navegação principal">
+      <a href="index.html" class="nav-link">
+        <i class="bx bx-home-alt-2"></i><span>Início</span>
+      </a>
+      <a href="lista.html" class="nav-link active" aria-current="page">
+        <i class="bx bx-food-menu"></i><span>Lista de espera</span>
+      </a>
+      <a href="posicao.html" class="nav-link">
+        <i class="bx bx-list-ol"></i><span>Minha posição</span>
+      </a>
+      <a href="perfil.html" class="nav-link">
+        <i class="bx bx-user"></i><span>Perfil</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="notice">
+        <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
+        <strong>Lista de reserva</strong>
+        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+      </div>
+
+      <div class="sidebar-user">
+        <span class="avatar avatar-small">E</span>
+        <div>
+          <strong>Estudante IFRN</strong>
+          <small>Conta institucional</small>
+        </div>
+        <i class="bx bx-chevron-right"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <button class="mobile-menu" id="mobileMenu"
+      type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu"></i>
+    </button>
+
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">REFEIÇÕES DO CAMPUS</span>
+        <h1>Lista de espera</h1>
+        <p>Escolha o período para consultar a lista e solicitar sua inclusão.</p>
+      </div>
+
+      <div class="date-chip">
+        <i class="bx bx-calendar"></i>
+        <span id="currentDate"></span>
+      </div>
+    </header>
+
+    <section class="info-banner">
+      <span class="info-icon"><i class="bx bx-info-circle"></i></span>
+      <div>
+        <strong>Como funciona?</strong>
+        <p>Selecione uma refeição para consultar o período de inscrição. A inclusão depende do horário permitido e da confirmação do sistema.</p>
+      </div>
+    </section>
+
+    <section class="section-heading">
+      <div>
+        <h2>Escolha sua refeição</h2>
+        <p>Confira os horários de inscrição de cada período.</p>
+      </div>
+      <span class="timezone"><i class="bx bx-time-five"></i> Horário de Brasília</span>
+    </section>
+
+    <section class="meal-grid" aria-label="Períodos de refeição">
+      <article class="meal-card" data-meal="almoco">
+        <div class="meal-top">
+          <span class="meal-icon lunch-icon"><i class="bx bx-sun"></i></span>
+          <span class="period-tag">PERÍODO 1</span>
+        </div>
+
+        <h3>Almoço</h3>
+        <p class="meal-description">Lista de espera para a refeição do almoço.</p>
+
+        <div class="time-box">
+          <span class="time-label">Horário de inscrição</span>
+          <strong><i class="bx bx-time-five"></i> 12h às 12h20</strong>
+          <span class="time-help">Inscrições disponíveis por 20 minutos.</span>
+        </div>
+
+        <div class="status-row">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Consulte o horário de inscrição</span>
+        </div>
+
+        <a class="meal-button" href="cadastro.html?refeicao=almoco">
+            Consultar almoço <i class="bx bx-right-arrow-alt"></i>
+          </a>
+      </article>
+
+      <article class="meal-card" data-meal="jantar">
+        <div class="meal-top">
+          <span class="meal-icon dinner-icon"><i class="bx bx-moon"></i></span>
+          <span class="period-tag">PERÍODO 2</span>
+        </div>
+
+        <h3>Jantar</h3>
+        <p class="meal-description">Lista de espera para a refeição do jantar.</p>
+
+        <div class="time-box">
+          <span class="time-label">Horário de inscrição</span>
+          <strong><i class="bx bx-time-five"></i> 18h às 18h20</strong>
+          <span class="time-help">Inscrições disponíveis por 20 minutos.</span>
+        </div>
+
+        <div class="status-row">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Consulte o horário de inscrição</span>
+        </div>
+
+        <a class="meal-button" href="cadastro.html?refeicao=jantar">
+            Consultar jantar <i class="bx bx-right-arrow-alt"></i>
+          </a>
+      </article>
+    </section>
+
+    <section class="guidance-card">
+      <span class="guidance-icon"><i class="bx bx-bulb"></i></span>
+      <div>
+        <h2>Antes de solicitar sua inclusão</h2>
+        <p>O sistema institucional deverá verificar sua matrícula e os critérios de prioridade automaticamente. Estar na lista de espera não garante uma refeição.</p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Reserva IFRN</span>
+      <span class="footer-dot">•</span>
+      <span>Lista de espera do campus</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="mealModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true"
+      aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Fechar">
+        <i class="bx bx-x"></i>
+      </button>
+      <span class="modal-icon"><i class="bx bx-calendar-check"></i></span>
+      <h2 id="modalTitle">Consultar refeição</h2>
+      <p id="modalDescription">Confira as informações do período selecionado.</p>
+      <div class="modal-note">
+        <i class="bx bx-info-circle"></i>
+        <span>Esta versão é um protótipo visual. A consulta de inscrições e a inclusão na fila dependem da integração com o sistema institucional.</span>
+      </div>
+      <button class="modal-button" id="confirmModal" type="button">Entendi</button>
+    </section>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const currentDate = document.getElementById("currentDate");
+    const mealModal = document.getElementById("mealModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalDescription = document.getElementById("modalDescription");
+    const closeModal = document.getElementById("closeModal");
+    const confirmModal = document.getElementById("confirmModal");
+
+    const today = new Intl.DateTimeFormat("pt-BR", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "America/Fortaleza"
+    }).format(new Date());
+
+    function atualizarData() {
+  const agora = new Date();
+
+  currentDate.textContent = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    timeZone: "America/Fortaleza"
+  }).format(agora).replace(/\./g, "");
+}
+
+atualizarData();
+
+    mobileMenu.addEventListener("click", () => {
+      const opened = sidebar.classList.toggle("sidebar-open");
+      mobileMenu.setAttribute("aria-expanded", String(opened));
+      mobileMenu.setAttribute("aria-label", opened ? "Fechar menu" : "Abrir menu");
+    });
+
+    document.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const meal = button.dataset.action;
+        modalTitle.textContent = meal === "almoco"
+          ? "Lista de espera — Almoço"
+          : "Lista de espera — Jantar";
+
+        modalDescription.textContent = meal === "almoco"
+          ? "O período de inscrição do almoço é das 12h às 12h20."
+          : "O período de inscrição do jantar é das 18h às 18h20.";
+
+        mealModal.hidden = false;
+        closeModal.focus();
+      });
+    });
+
+    function closeMealModal() {
+      mealModal.hidden = true;
+    }
+
+    closeModal.addEventListener("click", closeMealModal);
+    confirmModal.addEventListener("click", closeMealModal);
+
+    mealModal.addEventListener("click", (event) => {
+      if (event.target === mealModal) closeMealModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMealModal();
+    });
+  </script>
+</body>
+</html>
