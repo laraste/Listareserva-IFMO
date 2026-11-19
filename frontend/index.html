@@ -1,144 +1,119 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lista de Reserva IFRN</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f7ef">
+
+  <title>Reserva IFRN | Sua refeição, sem complicação</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+  <main class="landing">
 
-  <header>
-    <img src="logo.png" alt="Logo Caracol" class="logo" />
-    <h1>Lista de Reserva de Refeição - IFRN</h1>
-  </header>
+    <!-- Painel de apresentação -->
+    <section class="intro" aria-labelledby="main-title">
 
-  <nav>
-    <button onclick="mostrar('inicio')">Início</button>
-    <button onclick="mostrar('cadastro')">Cadastro</button>
-    <button onclick="mostrar('resultados')">Resultados</button>
-    <button onclick="mostrar('admin')">Admin</button>
-    <button onclick="mostrar('sobre')">Sobre</button>
-  </nav>
+      <div class="decor decor-top" aria-hidden="true"></div>
+      <div class="decor decor-bottom" aria-hidden="true"></div>
 
-  <section id="inicio" class="active">
-    <div class="inicial">
-    <h2 style="color: rgb(89, 120, 94); text-align: center;">Bem-vindo ao Sistema de Reserva do IFMO!</h2><br>
-    <p style="color: rgb(89, 120, 94); text-align: center;  font-weight: bold;">Cadastre-se na lista de reserva</p> <br>
-    <p style="color: rgb(89, 120, 94); text-align: center;">Para se cadastrar na lista de reserva,abra a aba <strong>Cadastro</strong> e preencha com seu <strong>nome completo</strong>,
-    sua <strong>matrícula</strong> e marcar se você possui <strong>prioridade</strong> — isso vale para quem já participa do Programa de Alimentação Estudantil do setor do Serviço Social.</p>
-    <p style="color: rgb(89, 120, 94); text-align: center;">
-    Depois de se cadastrar, você pode acompanhar sua posição na lista acessando a aba <strong>"Resultados"</strong>.
-    </p>
-    </div>
-  </section>
+      <a class="brand" href="#" aria-label="Reserva IFRN">
+        <span class="brand-icon">
+          <img
+            src="img/Caracol Mascote com Tigela Branca.png"
+            alt=""
+          >
+        </span>
 
-  <section id="cadastro">
-    <main class="container">
-      <h1 style="color: rgb(89, 120, 94); text-align: center;">Lista de Reserva</h1>
-      <form id="formCadastro">
-        <div class="input-box">
-          <input id="nome" type="text" placeholder="Nome" required />
+        <span class="brand-text">
+          <strong>Reserva</strong>
+          <small>IFRN</small>
+        </span>
+      </a>
+
+      <div class="intro-copy">
+        <span class="eyebrow">RESERVA IFRN</span>
+
+        <h1 id="main-title">
+          Sua refeição,<br>
+          sem complicação.
+        </h1>
+
+        <p>
+          Organize sua entrada na lista de espera do campus
+          com tranquilidade e praticidade.
+        </p>
+      </div>
+
+      <div class="intro-bottom">
+        <div class="mascot-wrap">
+          <img
+            class="mascot"
+            src="img/Caracol Mascote com Tigela Branca.png"
+            alt="Caramujo mascote do Reserva IFRN segurando um prato"
+          >
+
+          <span class="mascot-spark spark-one" aria-hidden="true">✦</span>
+          <span class="mascot-spark spark-two" aria-hidden="true">✧</span>
         </div>
-        <div class="input-box">
-          <input id="matricula" type="text" placeholder="Matrícula" required />
-        </div>
-        <div class="prioridade">
-          <label for="prioridade">Prioridade:</label>
-          <select id="prioridade">
-            <option value="sim">Sim</option>
-            <option value="nao">Não</option>
-          </select>
-        </div>
-        <div class="prioridade">
-          <label for="tipoRefeicao">Refeição:</label>
-          <select id="tipoRefeicao">
-            <option value="almoco">Almoço</option>
-            <option value="jantar">Jantar</option>
-          </select>
-        </div>
-        <div class="botoes">
-          <button type="submit" class="cadastrar">Cadastrar</button>
-          <button type="reset" class="cancelar">Cancelar</button>
-        </div>
-      </form>
-    </main>
-  </section>
 
-  <section id="resultados">
-    <h2 style="color: rgb(89, 120, 94); text-align: center;">Lista de Inscritos</h2>
-    <div class="container">
-      <table id="tabelaResultados">
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>Matrícula</th>
-            <th>Prioridade</th>
-            <th>Refeição</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Tela login admin -->
-  <section id="adminLogin" style="display:none;">
-    <div class="container">
-      <h2 style="color: rgb(89, 120, 94); text-align: center;">Login do Administrador</h2>
-      <form id="formLogin">
-        <div class="input-box">
-          <input id="emailAdmin" type="email" placeholder="Email" required />
+        <div class="schedule-pill">
+          <span aria-hidden="true">◷</span>
+          <span>Duas janelas diárias de inscrição</span>
         </div>
-        <div class="input-box">
-          <input id="senhaAdmin" type="password" placeholder="Senha" required />
-        </div>
-        <div class="botoes" style="justify-content:center;">
-          <button type="submit" class="cadastrar">Entrar</button>
-        </div>
-        <p id="erroLogin"></p>
-      </form>
-    </div>
-  </section>
+      </div>
+    </section>
 
-  <section id="admin" style="display:none;">
-    <h2 style="color: rgb(89, 120, 94); text-align: center;">Painel do Administrador</h2>
-    <div class="container">
-      <label for="refeicoes" text-align="center">Quantidade de refeições disponíveis:</label>
-      <input type="number" id="refeicoes" min="1" />
-      <button onclick="definirRefeicoes()" type="confirm" class="confirmar">Confirmar</button>
-      <button onclick="gerarRelatorio()" type="generate" class="gerar">Gerar Relatório</button>
-      <button onclick="resetarLista()" type="reset" class="resetar">Resetar Lista</button>
-      <button onclick="exportarPDF()" type="export" class="exportar">Exportar PDF</button>
+    <!-- Painel de acesso institucional -->
+    <section class="login-panel" aria-labelledby="login-title">
 
+      <div class="login-content">
+        <span class="eyebrow">ACESSO ESTUDANTIL</span>
 
-      <h3 style="margin-top:20px;">Lista de Reservas</h3>
-      <table id="tabelaAdminResultados" style="margin-top:10px;">
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>Matrícula</th>
-            <th>Prioridade</th>
-            <th>Refeição</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+        <h2 id="login-title">
+          Entre na lista de<br class="desktop-break">
+          espera.
+        </h2>
 
-      <button id="logoutBtn">Sair</button>
-    </div>
-  </section>
+        <p class="login-description">
+          Acesse com sua conta institucional do IFRN para
+          solicitar sua inclusão e acompanhar sua posição
+          na lista de espera.
+        </p>
 
-  <section id="sobre">
-    <h2 style="color: rgb(89, 120, 94); text-align: center;">Sobre</h2>
-    <div class="container">
-<p class="sobre-texto">Este projeto foi desenvolvido por alunas do curso técnico em Informática do IFRN – Campus Mossoró. Inicialmente, tratava-se de uma interface criada para a disciplina de Programação Estruturada Orientada a Objetos (PEOO), sob a orientação do professor Clayton Maciel.<br>
-O objetivo do projeto é aprimorar a organização da lista de reserva de refeições do campus, oferecendo mais praticidade, clareza e eficiência no controle diário. Para isso, a interface inicial foi aprimorada, integrando um banco de dados e transformando-a em uma aplicação web funcional.<br>
-O desenvolvimento contou com a participação das alunas Aline Evellin, Gisele Maria, Lara Stephanie, Maria Eduarda, Rafaelly Dantas e Sabrina Karine, sob a orientação dos professores Abrahão Christophe e Carla Katarina.</p>
-    </div>
-  </section>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="app.js"></script>
+        <a
+          class="submit-button"
+          href=""
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Acessar com o SUAP
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <p class="access-note">
+          Você será direcionado ao ambiente institucional do IFRN.
+        </p>
+      </div>
+
+      <footer>
+        Reserva IFRN
+        <span>•</span>
+        Lista de espera do campus
+      </footer>
+
+    </section>
+  </main>
 </body>
 </html>
