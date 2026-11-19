@@ -21,17 +21,24 @@
 
     <nav class="navigation" aria-label="Navegação principal">
       <a href="index.html" class="nav-link">
-        <i class="bx bx-home-alt-2"></i><span>Início</span>
-      </a>
-      <a href="lista.html" class="nav-link active" aria-current="page">
-        <i class="bx bx-food-menu"></i><span>Lista de espera</span>
-      </a>
-      <a href="posicao.html" class="nav-link">
-        <i class="bx bx-list-ol"></i><span>Minha posição</span>
-      </a>
-      <a href="perfil.html" class="nav-link">
-        <i class="bx bx-user"></i><span>Perfil</span>
-      </a>
+    <i class="bx bx-home-alt-2"></i>
+    <span>Início</span>
+</a>
+
+<a href="lista.html" class="nav-link active" aria-current="page">
+    <i class="bx bx-food-menu"></i>
+    <span>Lista de espera</span>
+</a>
+
+<a href="posicao.html" class="nav-link">
+    <i class="bx bx-list-ol"></i>
+    <span>Minha posição</span>
+</a>
+
+<a href="perfil.html" class="nav-link">
+    <i class="bx bx-user"></i>
+    <span>Perfil</span>
+</a>
     </nav>
 
     <div class="sidebar-bottom">
@@ -170,72 +177,60 @@
       <button class="modal-button" id="confirmModal" type="button">Entendi</button>
     </section>
   </div>
+<script>
+const sidebar = document.getElementById("sidebar");
+const mobileMenu = document.getElementById("mobileMenu");
+const currentDate = document.getElementById("currentDate");
+const mealModal = document.getElementById("mealModal");
+const modalTitle = document.getElementById("modalTitle");
+const modalDescription = document.getElementById("modalDescription");
+const closeModal = document.getElementById("closeModal");
+const confirmModal = document.getElementById("confirmModal");
 
-  <script>
-    const sidebar = document.getElementById("sidebar");
-    const mobileMenu = document.getElementById("mobileMenu");
-    const currentDate = document.getElementById("currentDate");
-    const mealModal = document.getElementById("mealModal");
-    const modalTitle = document.getElementById("modalTitle");
-    const modalDescription = document.getElementById("modalDescription");
-    const closeModal = document.getElementById("closeModal");
-    const confirmModal = document.getElementById("confirmModal");
+// Atualiza a data
+function atualizarData() {
+    const agora = new Date();
 
-    const today = new Intl.DateTimeFormat("pt-BR", {
-      day: "2-digit",
-      month: "short",
-      timeZone: "America/Fortaleza"
-    }).format(new Date());
-
-    function atualizarData() {
-  const agora = new Date();
-
-  currentDate.textContent = new Intl.DateTimeFormat("pt-BR", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    timeZone: "America/Fortaleza"
-  }).format(agora).replace(/\./g, "");
+    currentDate.textContent = new Intl.DateTimeFormat("pt-BR", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        timeZone: "America/Fortaleza"
+    }).format(agora).replace(/\./g, "");
 }
 
 atualizarData();
 
-    mobileMenu.addEventListener("click", () => {
-      const opened = sidebar.classList.toggle("sidebar-open");
-      mobileMenu.setAttribute("aria-expanded", String(opened));
-      mobileMenu.setAttribute("aria-label", opened ? "Fechar menu" : "Abrir menu");
-    });
+// Menu para dispositivos móveis
+mobileMenu.addEventListener("click", () => {
+    const opened = sidebar.classList.toggle("sidebar-open");
 
-    document.querySelectorAll("[data-action]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const meal = button.dataset.action;
-        modalTitle.textContent = meal === "almoco"
-          ? "Lista de espera — Almoço"
-          : "Lista de espera — Jantar";
+    mobileMenu.setAttribute("aria-expanded", String(opened));
+    mobileMenu.setAttribute(
+        "aria-label",
+        opened ? "Fechar menu" : "Abrir menu"
+    );
+});
 
-        modalDescription.textContent = meal === "almoco"
-          ? "O período de inscrição do almoço é das 12h às 12h20."
-          : "O período de inscrição do jantar é das 18h às 18h20.";
+// Fechar modal
+function closeMealModal() {
+    mealModal.hidden = true;
+}
 
-        mealModal.hidden = false;
-        closeModal.focus();
-      });
-    });
+closeModal.addEventListener("click", closeMealModal);
+confirmModal.addEventListener("click", closeMealModal);
 
-    function closeMealModal() {
-      mealModal.hidden = true;
+mealModal.addEventListener("click", (event) => {
+    if (event.target === mealModal) {
+        closeMealModal();
     }
+});
 
-    closeModal.addEventListener("click", closeMealModal);
-    confirmModal.addEventListener("click", closeMealModal);
-
-    mealModal.addEventListener("click", (event) => {
-      if (event.target === mealModal) closeMealModal();
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMealModal();
-    });
-  </script>
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        closeMealModal();
+    }
+});
+</script>
 </body>
 </html>
