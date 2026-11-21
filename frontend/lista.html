@@ -45,7 +45,7 @@
       <div class="notice">
         <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
         <strong>Lista de reserva</strong>
-        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
       </div>
 
       <div class="sidebar-user">
@@ -69,7 +69,7 @@
       <div>
         <span class="eyebrow">REFEIÇÕES DO CAMPUS</span>
         <h1>Lista de espera</h1>
-        <p>Escolha o período para consultar a lista e solicitar sua inclusão.</p>
+        <p>Veja as inscrições de hoje e reserve sua refeição.</p>
       </div>
 
       <div class="date-chip">
@@ -82,7 +82,7 @@
       <span class="info-icon"><i class="bx bx-info-circle"></i></span>
       <div>
         <strong>Como funciona?</strong>
-        <p>Selecione uma refeição para consultar o período de inscrição. A inclusão depende do horário permitido e da confirmação do sistema.</p>
+        <p>As inscrições abrem por 20 minutos antes de cada refeição. Quem tem auxílio estudantil tem prioridade na fila; as vagas são preenchidas por prioridade e depois por ordem de inscrição. Cada dia tem uma lista nova.</p>
       </div>
     </section>
 
@@ -107,16 +107,16 @@
         <div class="time-box">
           <span class="time-label">Horário de inscrição</span>
           <strong><i class="bx bx-time-five"></i> 12h às 12h20</strong>
-          <span class="time-help">Inscrições disponíveis por 20 minutos.</span>
+          <span class="time-help" data-info>Carregando…</span>
         </div>
 
         <div class="status-row">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Consulte o horário de inscrição</span>
+          <span class="status-text">Carregando…</span>
         </div>
 
-        <a class="meal-button" href="cadastro.html?refeicao=almoco">
-            Consultar almoço <i class="bx bx-right-arrow-alt"></i>
+        <a class="meal-button" href="cadastro.html?refeicao=almoco" data-botao>
+            <span>Consultar almoço</span> <i class="bx bx-right-arrow-alt"></i>
           </a>
       </article>
 
@@ -132,16 +132,16 @@
         <div class="time-box">
           <span class="time-label">Horário de inscrição</span>
           <strong><i class="bx bx-time-five"></i> 18h às 18h20</strong>
-          <span class="time-help">Inscrições disponíveis por 20 minutos.</span>
+          <span class="time-help" data-info>Carregando…</span>
         </div>
 
         <div class="status-row">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Consulte o horário de inscrição</span>
+          <span class="status-text">Carregando…</span>
         </div>
 
-        <a class="meal-button" href="cadastro.html?refeicao=jantar">
-            Consultar jantar <i class="bx bx-right-arrow-alt"></i>
+        <a class="meal-button" href="cadastro.html?refeicao=jantar" data-botao>
+            <span>Consultar jantar</span> <i class="bx bx-right-arrow-alt"></i>
           </a>
       </article>
     </section>
@@ -150,7 +150,7 @@
       <span class="guidance-icon"><i class="bx bx-bulb"></i></span>
       <div>
         <h2>Antes de solicitar sua inclusão</h2>
-        <p>O sistema institucional deverá verificar sua matrícula e os critérios de prioridade automaticamente. Estar na lista de espera não garante uma refeição.</p>
+        <p>Sua matrícula e sua prioridade (auxílio estudantil) são conferidas automaticamente a partir do seu login no SUAP. Estar na lista de espera não garante uma refeição: a refeição é confirmada conforme sua posição e o número de vagas do dia.</p>
       </div>
     </section>
 
@@ -161,76 +161,7 @@
     </footer>
   </main>
 
-  <div class="modal-backdrop" id="mealModal" hidden>
-    <section class="modal" role="dialog" aria-modal="true"
-      aria-labelledby="modalTitle">
-      <button class="modal-close" id="closeModal" type="button" aria-label="Fechar">
-        <i class="bx bx-x"></i>
-      </button>
-      <span class="modal-icon"><i class="bx bx-calendar-check"></i></span>
-      <h2 id="modalTitle">Consultar refeição</h2>
-      <p id="modalDescription">Confira as informações do período selecionado.</p>
-      <div class="modal-note">
-        <i class="bx bx-info-circle"></i>
-        <span>Esta versão é um protótipo visual. A consulta de inscrições e a inclusão na fila dependem da integração com o sistema institucional.</span>
-      </div>
-      <button class="modal-button" id="confirmModal" type="button">Entendi</button>
-    </section>
-  </div>
-<script>
-const sidebar = document.getElementById("sidebar");
-const mobileMenu = document.getElementById("mobileMenu");
-const currentDate = document.getElementById("currentDate");
-const mealModal = document.getElementById("mealModal");
-const modalTitle = document.getElementById("modalTitle");
-const modalDescription = document.getElementById("modalDescription");
-const closeModal = document.getElementById("closeModal");
-const confirmModal = document.getElementById("confirmModal");
-
-// Atualiza a data
-function atualizarData() {
-    const agora = new Date();
-
-    currentDate.textContent = new Intl.DateTimeFormat("pt-BR", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        timeZone: "America/Fortaleza"
-    }).format(agora).replace(/\./g, "");
-}
-
-atualizarData();
-
-// Menu para dispositivos móveis
-mobileMenu.addEventListener("click", () => {
-    const opened = sidebar.classList.toggle("sidebar-open");
-
-    mobileMenu.setAttribute("aria-expanded", String(opened));
-    mobileMenu.setAttribute(
-        "aria-label",
-        opened ? "Fechar menu" : "Abrir menu"
-    );
-});
-
-// Fechar modal
-function closeMealModal() {
-    mealModal.hidden = true;
-}
-
-closeModal.addEventListener("click", closeMealModal);
-confirmModal.addEventListener("click", closeMealModal);
-
-mealModal.addEventListener("click", (event) => {
-    if (event.target === mealModal) {
-        closeMealModal();
-    }
-});
-
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-        closeMealModal();
-    }
-});
-</script>
+  <script src="js/common.js"></script>
+  <script src="js/lista.js"></script>
 </body>
 </html>

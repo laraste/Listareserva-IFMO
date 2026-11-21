@@ -39,7 +39,7 @@
       <div class="notice">
         <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
         <strong>Lista de reserva</strong>
-        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
       </div>
 
       <div class="sidebar-user">
@@ -67,7 +67,7 @@
     <header class="page-header">
       <span class="eyebrow">NOVA SOLICITAÇÃO</span>
       <h1>Cadastro na lista de espera</h1>
-      <p>Confira a refeição escolhida e informe sua condição de prioridade.</p>
+      <p>Confira a refeição escolhida e confirme sua inscrição de hoje.</p>
     </header>
 
     <section class="registration-card" id="registrationCard">
@@ -87,47 +87,29 @@
 
       <form id="registrationForm">
         <fieldset class="priority-field">
-          <legend>Você possui algum critério de prioridade?</legend>
+          <legend>Sua condição de prioridade</legend>
           <p class="field-description">
-            Selecione uma opção para continuar com a solicitação.
+            A prioridade é conferida automaticamente pelo setor de reservas
+            (auxílio estudantil cadastrado para este ano). Você não precisa informar nada.
           </p>
 
-          <label class="option-card">
-            <input type="radio" name="priority" value="sim" required>
-            <span class="custom-radio"></span>
+          <div class="option-card" id="priorityCard">
             <span class="option-content">
-              <strong>Sim, possuo prioridade</strong>
-              <small>Atendo a pelo menos um critério de prioridade.</small>
+              <strong id="priorityTitle">Verificando…</strong>
+              <small id="priorityText"></small>
             </span>
-            <i class="bx bx-shield-quarter option-icon"></i>
-          </label>
-
-          <label class="option-card">
-            <input type="radio" name="priority" value="nao" required>
-            <span class="custom-radio"></span>
-            <span class="option-content">
-              <strong>Não possuo prioridade</strong>
-              <small>Desejo participar da lista geral.</small>
-            </span>
-            <i class="bx bx-list-ul option-icon"></i>
-          </label>
-
-          <p class="priority-help">
-            <i class="bx bx-info-circle"></i>
-            No sistema real, os critérios serão conferidos pelo sistema institucional.
-          </p>
+            <i class="bx bx-shield-quarter option-icon" id="priorityIcon"></i>
+          </div>
         </fieldset>
 
-        <div class="form-error" id="formError" role="alert" hidden>
-          Selecione uma opção antes de enviar.
-        </div>
+        <div class="form-error" id="formError" role="alert" hidden></div>
 
         <button type="submit" class="submit-button">
-          Enviar solicitação <i class="bx bx-right-arrow-alt"></i>
+          Confirmar inscrição <i class="bx bx-right-arrow-alt"></i>
         </button>
 
         <p class="form-footnote">
-          O envio neste protótipo é apenas demonstrativo e não registra uma inscrição real.
+          Sua inscrição fica registrada em seu nome (matrícula) e vale apenas para hoje.
         </p>
       </form>
     </section>
@@ -137,19 +119,20 @@
         <i class="bx bx-check"></i>
       </div>
 
-      <span class="eyebrow">SOLICITAÇÃO ENVIADA</span>
-      <h2>Pronto! Sua solicitação foi enviada.</h2>
+      <span class="eyebrow">INSCRIÇÃO REGISTRADA</span>
+      <h2>Pronto! Você está na lista.</h2>
       <p>
-        Você concluiu a etapa demonstrativa de cadastro para o
-        <strong id="successMeal">almoço</strong>.
-        A posição na lista só poderá ser consultada após a integração com o sistema institucional.
+        Sua inscrição para o <strong id="successMeal">almoço</strong> de hoje foi registrada.
+        Acompanhe sua posição na página “Minha posição”.
       </p>
 
       <div class="success-summary">
         <span>Refeição</span>
         <strong id="successMealSummary">Almoço</strong>
-        <span>Prioridade selecionada</span>
-        <strong id="successPriority">Sim</strong>
+        <span>Prioridade</span>
+        <strong id="successPriority">—</strong>
+        <span>Sua posição</span>
+        <strong id="successPosition">—</strong>
       </div>
 
       <a href="posicao.html" class="submit-button">
@@ -166,124 +149,7 @@
     </footer>
   </main>
 
-  <script>
-    
-const params = new URLSearchParams(window.location.search);
-const refeicao = params.get("refeicao");
-const jantar = refeicao === "jantar";
-
-const mealName = document.getElementById("mealName");
-const mealTime = document.getElementById("mealTime");
-const mealIcon = document.getElementById("mealIcon");
-const periodBadge = document.getElementById("periodBadge");
-
-if (jantar) {
-  mealName.textContent = "Jantar";
-  mealTime.textContent = "18h às 18h20";
-  mealIcon.innerHTML = '<i class="bx bx-moon"></i>';
-  periodBadge.textContent = "PERÍODO 2";
-} else {
-  mealName.textContent = "Almoço";
-  mealTime.textContent = "12h às 12h20";
-  mealIcon.innerHTML = '<i class="bx bx-sun"></i>';
-  periodBadge.textContent = "PERÍODO 1";
-}
-
-const registrationForm = document.getElementById("registrationForm");
-const registrationCard = document.getElementById("registrationCard");
-const successCard = document.getElementById("successCard");
-const formError = document.getElementById("formError");
-
-registrationForm.addEventListener("change", () => {
-  formError.hidden = true;
-});
-
-registrationForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  const selected = registrationForm.querySelector(
-    'input[name="priority"]:checked'
-  );
-
-  if (!selected) {
-    formError.hidden = false;
-    return;
-  }
-
-  const chave = "reservaIFRN";
-  let solicitacoes = [];
-
-  try {
-    solicitacoes = JSON.parse(localStorage.getItem(chave) || "[]");
-
-    if (!Array.isArray(solicitacoes)) {
-      solicitacoes = [];
-    }
-  } catch (error) {
-    solicitacoes = [];
-  }
-
-  const nomeRefeicao = jantar ? "jantar" : "almoco";
-
-  // Verifica se já existe solicitação para essa refeição.
-  const jaExiste = solicitacoes.some(
-    (item) => item.refeicao === nomeRefeicao
-  );
-
-  if (jaExiste) {
-    alert("Você já possui uma solicitação para essa refeição.");
-    window.location.href = "posicao.html";
-    return;
-  }
-
-  // Registra os dados da solicitação.
-  const novaSolicitacao = {
-    id: Date.now(),
-    refeicao: nomeRefeicao,
-    prioridade: selected.value,
-    dataInscricao: new Date().toISOString()
-  };
-
-  solicitacoes.push(novaSolicitacao);
-
-  try {
-    localStorage.setItem(chave, JSON.stringify(solicitacoes));
-  } catch (error) {
-    alert("Não foi possível salvar a solicitação neste navegador.");
-    return;
-  }
-
-  // Atualiza a confirmação.
-  document.getElementById("successMeal").textContent =
-    jantar ? "jantar" : "almoço";
-
-  document.getElementById("successMealSummary").textContent =
-    jantar ? "Jantar" : "Almoço";
-
-  document.getElementById("successPriority").textContent =
-    selected.value === "sim"
-      ? "Sim — opção selecionada"
-      : "Não — lista geral";
-
-  registrationCard.hidden = true;
-  successCard.hidden = false;
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-// Menu lateral em telas pequenas.
-document.getElementById("mobileMenu").addEventListener("click", () => {
-  const sidebar = document.getElementById("sidebar");
-  const menuButton = document.getElementById("mobileMenu");
-  const opened = sidebar.classList.toggle("sidebar-open");
-
-  menuButton.setAttribute("aria-expanded", String(opened));
-  menuButton.setAttribute(
-    "aria-label",
-    opened ? "Fechar menu" : "Abrir menu"
-  );
-});
-
-  </script>
+  <script src="js/common.js"></script>
+  <script src="js/cadastro.js"></script>
 </body>
 </html>

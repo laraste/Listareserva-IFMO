@@ -519,3 +519,19 @@
     }
   }
   
+/* PRIORIDADE + HISTORICO */
+.side-stack { display: flex; flex-direction: column; gap: 19px; }
+.history-card { grid-column: 1 / -1; padding: 22px; }
+.history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.history-head h2 { margin: 0; font-size: 16px; }
+.history-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.history-filters select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: #fff; font: inherit; font-size: 12px; color: var(--green-900); }
+.history-table-wrap { overflow-x: auto; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.history-table th, .history-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.history-table th { color: var(--text-muted, #687d72); font-weight: 600; font-size: 11px; }
+.chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.chip.confirmada { background: #dff3e6; color: #1d6b3f; }
+.chip.espera { background: #fbf0d6; color: #8a6310; }
+.chip.cancelada { background: #eceeed; color: #6b7570; }
+@media (max-width: 900px) { .profile-grid { grid-template-columns: 1fr; } }

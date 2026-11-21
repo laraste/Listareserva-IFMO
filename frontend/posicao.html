@@ -47,7 +47,7 @@
           <i class="bx bx-info-circle"></i>
         </span>
         <strong>Lista de reserva</strong>
-        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
       </div>
 
       <div class="sidebar-user">
@@ -76,7 +76,7 @@
       <div>
         <span class="eyebrow">ACOMPANHAMENTO DE REFEIÇÕES</span>
         <h1>Minha posição</h1>
-        <p>Acompanhe suas solicitações na lista de espera.</p>
+        <p>Acompanhe suas inscrições de hoje.</p>
       </div>
   
       <div class="date-chip">
@@ -92,14 +92,14 @@
           <i class="bx bx-food-menu"></i>
         </span>
   
-        <h2>Nenhuma solicitação</h2>
+        <h2>Nenhuma inscrição hoje</h2>
         <p>
-          Você ainda não possui uma solicitação de refeição.
-          Escolha almoço ou jantar para participar da lista de espera.
+          Você ainda não se inscreveu em nenhuma refeição hoje.
+          Escolha almoço ou jantar para entrar na lista.
         </p>
   
         <a href="lista.html" class="meal-button">
-          Solicitar sua refeição
+          Reservar minha refeição
           <i class="bx bx-right-arrow-alt"></i>
         </a>
       </div>
@@ -131,7 +131,7 @@
             </div>
   
             <a href="cadastro.html?refeicao=almoco" class="meal-button">
-              Solicitar almoço
+              Reservar almoço
               <i class="bx bx-right-arrow-alt"></i>
             </a>
           </article>
@@ -156,7 +156,7 @@
             </div>
   
             <a href="cadastro.html?refeicao=jantar" class="meal-button">
-              Solicitar jantar
+              Reservar jantar
               <i class="bx bx-right-arrow-alt"></i>
             </a>
           </article>
@@ -171,60 +171,14 @@
           <i class="bx bx-check-circle"></i>
         </span>
         <div>
-          <h3>Solicitação encontrada</h3>
+          <h3>Inscrição encontrada</h3>
           <p>
-            Abaixo estão as informações da sua inscrição.
-            Sua posição deve ser atualizada conforme a ordem oficial da fila.
+            A posição considera prioridade (auxílio) e a ordem de inscrição, e é atualizada quando alguém cancela.
           </p>
         </div>
       </section>
   
-      <article class="position-card">
-        <div class="position-top">
-          <div>
-            <span class="eyebrow">SUA REFEIÇÃO</span>
-            <h2 id="mealName">—</h2>
-            <p id="mealTime"></p>
-          </div>
-  
-          <span class="period-badge" id="mealPeriod">—</span>
-        </div>
-  
-        <div class="position-number">
-          <span>Sua posição na lista</span>
-          <strong id="userPosition">Aguardando atualização</strong>
-        </div>
-  
-        <div class="student-details">
-          <div class="student-avatar" id="studentInitial">E</div>
-          <div>
-            <span class="detail-label">Estudante</span>
-            <strong id="studentName">Nome não informado</strong>
-          </div>
-        </div>
-  
-        <div class="priority-details">
-          <i class="bx bx-shield-quarter"></i>
-          <div>
-            <strong>Condição de prioridade</strong>
-            <p id="priorityStatus">Aguardando informação</p>
-          </div>
-        </div>
-  
-        <div class="position-actions">
-          <button type="button" class="secondary-button" id="refreshButton">
-            <i class="bx bx-refresh"></i>
-            Atualizar
-          </button>
-  
-          <button type="button" class="cancel-button" id="cancelButton">
-            <i class="bx bx-x-circle"></i>
-            Cancelar solicitação
-          </button>
-        </div>
-  
-        <p class="update-message" id="updateMessage" role="status"></p>
-      </article>
+      <div id="cards"></div>
     </section>
   
     <footer class="page-footer">
@@ -232,6 +186,7 @@
     </footer>
   </main>
   
+  <script src="js/common.js"></script>
   <script src="js/posicao.js"></script>
 </body>
 </html>

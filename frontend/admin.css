@@ -721,3 +721,34 @@
     }
   }
   
+/* ===== v2: filtros, auxilios, chips ===== */
+.toolbar input[type="date"],
+.toolbar input[type="search"],
+.toolbar input[type="text"] {
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--green-900);
+  font-family: inherit;
+  font-size: 12px;
+}
+.aux-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 18px; }
+.aux-field { display: flex; flex-direction: column; gap: 6px; }
+.aux-grow { flex: 1 1 320px; }
+.aux-field input, .aux-field textarea {
+  padding: 10px; border: 1px solid var(--border); border-radius: 9px;
+  font-family: inherit; font-size: 12px; color: var(--green-900); background: #fff;
+}
+.aux-field input { width: 110px; }
+.aux-field textarea { width: 100%; resize: vertical; }
+.chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+.chip.confirmada { background: #dff3e6; color: #1d6b3f; }
+.chip.espera { background: #fbf0d6; color: #8a6310; }
+.chip.cancelada { background: #eceeed; color: #6b7570; }
+.chip.prio { background: #e3ecf9; color: #26508f; }
+.link-danger { border: 0; background: transparent; color: #9b2c2c; font-size: 10px; font-weight: 600; cursor: pointer; }
+.link-danger:hover { text-decoration: underline; }
+.report-block { margin-bottom: 20px; }
+.report-block h3 { margin: 0 0 6px; font-size: 14px; }

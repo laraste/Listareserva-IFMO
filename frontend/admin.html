@@ -62,7 +62,7 @@
       <div>
         <span class="eyebrow">RESERVA IFRN</span>
         <h1>Painel administrativo</h1>
-        <p>Gerencie as vagas, acompanhe as inscrições e gere relatórios.</p>
+        <p>Gerencie vagas, auxílios, acompanhe as inscrições e gere relatórios.</p>
       </div>
       <div class="date-chip">
         <i class="bx bx-calendar"></i>
@@ -70,24 +70,32 @@
       </div>
     </header>
 
+    <section class="panel">
+      <div class="toolbar">
+        <label class="filter-label" for="diaSelecionado">Dia</label>
+        <input id="diaSelecionado" type="date">
+        <span class="inline-message">Resumo, vagas e lista abaixo são do dia escolhido.</span>
+      </div>
+    </section>
+
     <section class="stats-grid" aria-label="Resumo das inscrições">
       <article class="stat-card">
         <span class="stat-icon"><i class="bx bx-users"></i></span>
-        <p>Total de solicitações</p>
+        <p>Total de inscrições</p>
         <strong id="totalRequests">0</strong>
         <small>Almoço e jantar</small>
       </article>
       <article class="stat-card">
         <span class="stat-icon lunch-color"><i class="bx bx-sun"></i></span>
-        <p>Solicitações de almoço</p>
+        <p>Almoço</p>
         <strong id="lunchRequests">0</strong>
-        <small>Inscrições registradas</small>
+        <small id="lunchDetail">—</small>
       </article>
       <article class="stat-card">
         <span class="stat-icon dinner-color"><i class="bx bx-moon"></i></span>
-        <p>Solicitações de jantar</p>
+        <p>Jantar</p>
         <strong id="dinnerRequests">0</strong>
-        <small>Inscrições registradas</small>
+        <small id="dinnerDetail">—</small>
       </article>
     </section>
 
@@ -95,28 +103,31 @@
       <div class="section-heading">
         <div>
           <h2><i class="bx bx-slider-alt"></i> Configurar vagas</h2>
-          <p>Defina o número de vagas de cada refeição.</p>
+          <p id="vacancyHelp">Defina o número de vagas de cada refeição para o dia escolhido.</p>
         </div>
       </div>
 
       <form id="vacancyForm" class="vacancy-grid">
         <label class="field-card">
           <span class="field-title"><i class="bx bx-sun"></i> Almoço</span>
-          <span class="field-description">Período de inscrição: 12h às 12h20</span>
-          <span class="input-label" for="lunchVacancies">Quantidade de vagas</span>
+          <span class="field-description">Inscrições: 12h às 12h20</span>
+          <span class="input-label">Quantidade de vagas</span>
           <input id="lunchVacancies" type="number" min="0" step="1" required value="0">
         </label>
 
         <label class="field-card">
           <span class="field-title"><i class="bx bx-moon"></i> Jantar</span>
-          <span class="field-description">Período de inscrição: 18h às 18h20</span>
-          <span class="input-label" for="dinnerVacancies">Quantidade de vagas</span>
+          <span class="field-description">Inscrições: 18h às 18h20</span>
+          <span class="input-label">Quantidade de vagas</span>
           <input id="dinnerVacancies" type="number" min="0" step="1" required value="0">
         </label>
 
         <div class="form-actions">
           <button class="primary-button" type="submit">
-            <i class="bx bx-save"></i> Salvar quantidades
+            <i class="bx bx-save"></i> Salvar para este dia
+          </button>
+          <button class="secondary-button" id="saveDefault" type="button">
+            <i class="bx bx-calendar-check"></i> Usar como padrão de todos os dias
           </button>
           <span id="vacancyMessage" class="inline-message" role="status"></span>
         </div>
@@ -126,20 +137,37 @@
     <section class="panel">
       <div class="section-heading section-heading-wrap">
         <div>
-          <h2><i class="bx bx-file"></i> Relatórios e listas</h2>
-          <p>Consulte os registros por refeição e exporte a lista.</p>
+          <h2><i class="bx bx-file"></i> Reservas e listas</h2>
+          <p>Busque por ano, data, refeição, aluno, prioridade ou situação.</p>
         </div>
         <button class="secondary-button" id="reportButton" type="button">
-          <i class="bx bx-bar-chart-alt-2"></i> Gerar relatório
+          <i class="bx bx-bar-chart-alt-2"></i> Gerar relatório do dia
         </button>
       </div>
 
-      <div class="toolbar">
-        <label class="filter-label" for="mealFilter">Refeição</label>
-        <select id="mealFilter">
+      <div class="toolbar toolbar-wrap">
+        <select id="filtroEscopo" aria-label="Período">
+          <option value="dia">Somente o dia escolhido</option>
+          <option value="ano">Ano inteiro</option>
+        </select>
+        <select id="filtroAno" aria-label="Ano"></select>
+        <select id="mealFilter" aria-label="Refeição">
+          <option value="">Almoço e jantar</option>
           <option value="almoco">Almoço</option>
           <option value="jantar">Jantar</option>
         </select>
+        <select id="filtroPrioridade" aria-label="Prioridade">
+          <option value="">Qualquer prioridade</option>
+          <option value="sim">Com prioridade</option>
+          <option value="nao">Sem prioridade</option>
+        </select>
+        <select id="filtroSituacao" aria-label="Situação">
+          <option value="">Qualquer situação</option>
+          <option value="confirmada">Confirmadas</option>
+          <option value="espera">Em espera</option>
+          <option value="cancelada">Canceladas</option>
+        </select>
+        <input id="filtroBusca" type="search" placeholder="Nome ou matrícula" aria-label="Buscar aluno">
         <button class="secondary-button" id="refreshButton" type="button">
           <i class="bx bx-refresh"></i> Atualizar
         </button>
@@ -154,56 +182,114 @@
         <table>
           <thead>
             <tr>
-              <th>Posição*</th>
+              <th>Posição</th>
+              <th>Data</th>
+              <th>Refeição</th>
               <th>Matrícula</th>
               <th>Nome</th>
               <th>Curso</th>
               <th>Prioridade</th>
-              <th>Data da inscrição</th>
+              <th>Situação</th>
+              <th>Inscrição</th>
+              <th></th>
             </tr>
           </thead>
           <tbody id="requestsTable">
-            <tr>
-              <td colspan="6" class="empty-cell">
-                Nenhuma solicitação salva neste navegador.
-              </td>
-            </tr>
+            <tr><td colspan="10" class="empty-cell">Carregando…</td></tr>
           </tbody>
         </table>
       </div>
       <p class="table-note">
-        * A posição exibida nesta versão é provisória. A posição oficial depende
-        das regras da fila e dos dados do sistema institucional.
+        A posição segue a regra da fila: quem tem auxílio vem primeiro; depois, a ordem de inscrição.
+        As primeiras posições, até o número de vagas do dia, ficam confirmadas.
       </p>
     </section>
 
     <section class="panel report-panel" id="reportPanel" hidden>
       <div class="section-heading">
         <div>
-          <h2><i class="bx bx-bar-chart-alt-2"></i> Resumo do relatório</h2>
-          <p>Dados calculados a partir das solicitações disponíveis.</p>
+          <h2><i class="bx bx-bar-chart-alt-2"></i> Relatório do dia</h2>
+          <p id="reportSubtitle"></p>
         </div>
       </div>
       <div id="reportContent" class="report-content"></div>
-      <button class="secondary-button" id="closeReport" type="button">
-        Fechar relatório
-      </button>
+      <button class="secondary-button" id="closeReport" type="button">Fechar relatório</button>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading section-heading-wrap">
+        <div>
+          <h2><i class="bx bx-id-card"></i> Auxílio estudantil (prioridade)</h2>
+          <p>Quem estiver aqui, no ano da reserva, é atendido com prioridade na fila.</p>
+        </div>
+      </div>
+
+      <form id="auxilioForm" class="aux-form">
+        <label class="aux-field">
+          <span class="input-label">Ano</span>
+          <input id="auxAno" type="number" min="2000" max="2100" required>
+        </label>
+        <label class="aux-field aux-grow">
+          <span class="input-label">Matrículas (uma por linha; opcional: matrícula;nome)</span>
+          <textarea id="auxLista" rows="4" placeholder="20231012030001;Maria da Silva&#10;20231012030002" required></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="primary-button" type="submit"><i class="bx bx-plus"></i> Cadastrar auxílios</button>
+          <span id="auxMessage" class="inline-message" role="status"></span>
+        </div>
+      </form>
+
+      <div class="toolbar toolbar-wrap">
+        <select id="auxFiltroAno" aria-label="Ano dos auxílios"></select>
+        <input id="auxBusca" type="search" placeholder="Nome ou matrícula" aria-label="Buscar auxílio">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ano</th><th>Matrícula</th><th>Nome</th><th>Tipo</th><th></th></tr></thead>
+          <tbody id="auxTable"><tr><td colspan="5" class="empty-cell">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h2><i class="bx bx-shield-quarter"></i> Administradores</h2>
+          <p>Quem entra com a conta do SUAP e vê este painel.</p>
+        </div>
+      </div>
+      <form id="adminForm" class="toolbar">
+        <input id="adminMatricula" type="text" placeholder="Matrícula do novo administrador" required>
+        <button class="primary-button" type="submit"><i class="bx bx-user-plus"></i> Adicionar</button>
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Matrícula</th><th>Nome</th><th></th></tr></thead>
+          <tbody id="adminTable"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="panel danger-panel">
       <div class="danger-heading">
         <span class="danger-icon"><i class="bx bx-error-circle"></i></span>
         <div>
-          <h2>Resetar lista de espera</h2>
-          <p>Remove as solicitações da refeição selecionada neste protótipo.</p>
+          <h2>Cancelar lista inteira</h2>
+          <p>Cancela todas as reservas ativas da refeição e do dia escolhidos.</p>
         </div>
       </div>
-      <button class="danger-button" id="resetButton" type="button">
-        <i class="bx bx-trash"></i> Resetar lista selecionada
-      </button>
+      <div class="toolbar">
+        <select id="resetMeal" aria-label="Refeição a cancelar">
+          <option value="almoco">Almoço</option>
+          <option value="jantar">Jantar</option>
+        </select>
+        <button class="danger-button" id="resetButton" type="button">
+          <i class="bx bx-trash"></i> Cancelar lista
+        </button>
+      </div>
       <p class="danger-note">
-        Esta ação é irreversível. Na versão integrada, o reset deverá ser
-        autorizado pelo servidor e registrado em log administrativo.
+        Cada dia tem sua própria lista, então não é preciso resetar nada no dia seguinte.
+        As reservas canceladas continuam no histórico e a ação fica registrada em log com seu nome.
       </p>
     </section>
 
@@ -212,6 +298,7 @@
     </footer>
   </main>
 
+  <script src="js/common.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

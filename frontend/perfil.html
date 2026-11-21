@@ -40,7 +40,7 @@
           <i class="bx bx-info-circle"></i>
         </span>
         <strong>Lista de reserva</strong>
-        <p>Este protótipo não substitui a plataforma de refeições do campus.</p>
+        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
       </div>
 
       <div class="sidebar-user">
@@ -62,46 +62,53 @@
 
     <header class="page-header">
       <h1>Perfil</h1>
-      <p>Dados básicos da conta estudantil.</p>
+      <p>Dados da sua conta do SUAP e histórico de reservas.</p>
     </header>
 
     <div class="profile-grid">
       <section class="card student-card">
         <div class="student-header">
-          <div class="avatar avatar-large">E</div>
+          <div class="avatar avatar-large" id="perfilAvatar">E</div>
 
           <div class="student-heading">
-            <h2>Estudante IFRN</h2>
-            <p>Matrícula 1541••••</p>
+            <h2 id="perfilNome">Carregando…</h2>
+            <p id="perfilMatricula"></p>
           </div>
 
           <span class="institution-badge">
             <i class="bx bx-shield-quarter"></i>
-            Dados institucionais
+            Dados do SUAP
           </span>
         </div>
 
         <div class="details-grid">
           <div class="detail-item">
             <span>Nome</span>
-            <strong>Estudante IFRN</strong>
+            <strong id="dNome">—</strong>
           </div>
 
           <div class="detail-item">
             <span>Matrícula</span>
-            <strong>1541••••</strong>
+            <strong id="dMatricula">—</strong>
           </div>
 
           <div class="detail-item">
             <span>Campus</span>
-            <strong>Mossoró</strong>
+            <strong id="dCampus">—</strong>
           </div>
 
           <div class="detail-item">
             <span>Curso</span>
-            <strong>Informática</strong>
+            <strong id="dCurso">—</strong>
           </div>
         </div>
+      </section>
+
+      <div class="side-stack">
+      <section class="card session-card" id="cardPrioridade">
+        <span class="session-icon"><i class="bx bx-shield-quarter"></i></span>
+        <h2>Prioridade</h2>
+        <p id="prioridadeTexto">Verificando…</p>
       </section>
 
       <section class="card session-card">
@@ -117,36 +124,31 @@
           Sair da conta
         </button>
       </section>
+      </div>
+
+      <section class="card history-card">
+        <div class="history-head">
+          <h2>Histórico de reservas</h2>
+          <div class="history-filters">
+            <select id="filtroAno" aria-label="Filtrar por ano"></select>
+            <select id="filtroTipo" aria-label="Filtrar por refeição">
+              <option value="">Almoço e jantar</option>
+              <option value="almoco">Almoço</option>
+              <option value="jantar">Jantar</option>
+            </select>
+          </div>
+        </div>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead><tr><th>Data</th><th>Refeição</th><th>Posição</th><th>Situação</th></tr></thead>
+            <tbody id="historico"><tr><td colspan="4">Carregando…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </main>
 
-  <div class="toast" id="toast" role="status" hidden>
-    A saída da conta precisa ser conectada ao sistema de autenticação.
-  </div>
-
-  <script>
-    const sidebar = document.getElementById("sidebar");
-    const mobileMenu = document.getElementById("mobileMenu");
-    const logoutButton = document.getElementById("logoutButton");
-    const toast = document.getElementById("toast");
-
-    mobileMenu.addEventListener("click", () => {
-      const aberto = sidebar.classList.toggle("sidebar-open");
-
-      mobileMenu.setAttribute("aria-expanded", String(aberto));
-      mobileMenu.setAttribute(
-        "aria-label",
-        aberto ? "Fechar menu" : "Abrir menu"
-      );
-    });
-
-    logoutButton.addEventListener("click", () => {
-      toast.hidden = false;
-
-      setTimeout(() => {
-        toast.hidden = true;
-      }, 4000);
-    });
-  </script>
+  <script src="js/common.js"></script>
+  <script src="js/perfil.js"></script>
 </body>
 </html>

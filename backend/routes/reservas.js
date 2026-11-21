@@ -1,161 +1,171 @@
 const express = require('express');
-const router = express.Router();
 const pool = require('../db');
+const config = require('../config');
+const { exigirLogin } = require('../middleware/auth');
+const { TIPOS, hoje, estadoJanela, anoValido } = require('../lib/datas');
+const fila = require('../services/fila');
 
-const TIPOS_VALIDOS = ['almoco', 'jantar'];
+const router = express.Router();
+router.use(exigirLogin);
 
-// Monta a query base: reservas + usuario
-const QUERY_BASE = `
-    SELECT r.id, r.tipo_refeicao, r.data_reserva, r.status,
-           u.id AS usuario_id, u.nome, u.matricula, u.prioridade, u.data_cadastro
-      FROM reservas r
-      INNER JOIN usuarios u ON u.id = r.usuario_id
-`;
+function podeReservar(usuario) {
+  // Servidores usam o sistema so como administradores/consulta.
+  return !/servidor|professor|t[eé]cnico/i.test(usuario.tipo_usuario || '');
+}
 
-// GET /api/reservas?tipo=almoco|jantar → listar reservas do dia (limitadas pelas refeicoes disponiveis)
-router.get('/', async (req, res) => {
+// GET /api/reservas/hoje -> situacao das duas refeicoes de hoje para o usuario
+router.get('/hoje', async (req, res) => {
   try {
-    const { tipo } = req.query;
-    const filtro = TIPOS_VALIDOS.includes(tipo) ? ' WHERE r.tipo_refeicao = ?' : '';
-    const params = filtro ? [tipo] : [];
+    const data = hoje();
+    const [resumo, minhas, prioridade] = await Promise.all([
+      fila.resumoDia(data),
+      fila.consultar({ data, usuarioId: req.usuario.id }),
+      fila.temPrioridade(req.usuario.matricula, data)
+    ]);
 
-    const [reservas] = await pool.query(
-      QUERY_BASE + filtro + `
-        ORDER BY r.status = 'confirmada' DESC,
-                 u.prioridade = 'sim' DESC,
-                 r.id ASC`,
-      params
-    );
-
-    const [config] = await pool.query(
-      'SELECT refeicoes_disponiveis FROM configuracao WHERE id = 1'
-    );
-    const limite = config[0]?.refeicoes_disponiveis || 0;
-
-    // Aplica o limite por tipo de refeicao (fila de espera)
-    const contagem = {};
-    const selecionadas = reservas.filter(r => {
-      if (r.status !== 'confirmada') return true;
-      contagem[r.tipo_refeicao] = (contagem[r.tipo_refeicao] || 0) + 1;
-      return contagem[r.tipo_refeicao] <= limite;
+    const refeicoes = TIPOS.map(tipo => {
+      const minha = minhas.find(r => r.tipo_refeicao === tipo) || null;
+      const r = resumo[tipo];
+      return {
+        tipo,
+        janela: estadoJanela(tipo),
+        vagas: r.vagas,
+        inscritos: r.inscritos,
+        minha_reserva: minha && {
+          id: minha.id,
+          status: minha.status,
+          situacao: minha.situacao,
+          posicao: minha.posicao,
+          prioridade: minha.prioridade
+        }
+      };
     });
 
     res.json({
-      reservas: selecionadas,
-      total: reservas.length,
-      limite
+      data,
+      prioridade,
+      pode_reservar: podeReservar(req.usuario),
+      validar_janela: config.validarJanela,
+      refeicoes
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Erro ao buscar reservas' });
+    res.status(500).json({ error: 'Erro ao consultar as refeicoes de hoje.' });
   }
 });
 
-// GET /api/reservas/all → listar todas (admin)
-router.get('/all', async (req, res) => {
+// GET /api/reservas/minhas?ano=2026&tipo=almoco -> historico do usuario
+router.get('/minhas', async (req, res) => {
   try {
-    const [reservas] = await pool.query(
-      QUERY_BASE + `
-        ORDER BY r.tipo_refeicao ASC,
-                 r.status = 'confirmada' DESC,
-                 u.prioridade = 'sim' DESC,
-                 r.id ASC`
+    const ano = req.query.ano ? anoValido(req.query.ano) : null;
+    if (req.query.ano && !ano) return res.status(400).json({ error: 'Ano invalido.' });
+    const tipo = TIPOS.includes(req.query.tipo) ? req.query.tipo : null;
+
+    const reservas = await fila.consultar({ usuarioId: req.usuario.id, ano, tipo, limite: 500 });
+
+    const [anos] = await pool.query(
+      `SELECT DISTINCT YEAR(data_reserva) AS ano FROM reservas
+        WHERE usuario_id = ? ORDER BY ano DESC`,
+      [req.usuario.id]
     );
-    res.json(reservas);
+    res.json({ reservas, anos: anos.map(a => a.ano) });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Erro ao buscar reservas' });
+    res.status(500).json({ error: 'Erro ao buscar o historico.' });
   }
 });
 
-// POST /api/reservas → cadastrar usuario + reserva (almoco/jantar)
+// POST /api/reservas  { tipo_refeicao } -> reserva para HOJE
+// O usuario vem da sessao; a prioridade e decidida pelo servidor (auxilio).
 router.post('/', async (req, res) => {
-  const { nome, matricula, prioridade, tipo_refeicao } = req.body;
-
-  if (!nome || !matricula) {
-    return res.status(400).json({ error: 'Nome e matricula sao obrigatorios' });
+  const tipo = req.body?.tipo_refeicao;
+  if (!TIPOS.includes(tipo)) {
+    return res.status(400).json({ error: 'Refeicao invalida (almoco ou jantar).' });
+  }
+  if (!podeReservar(req.usuario)) {
+    return res.status(403).json({ error: 'Apenas estudantes podem reservar refeicoes.' });
   }
 
-  if (!TIPOS_VALIDOS.includes(tipo_refeicao)) {
-    return res.status(400).json({ error: 'Tipo de refeicao invalido (almoco ou jantar)' });
+  const janela = estadoJanela(tipo);
+  if (!janela.aberta) {
+    const msg = janela.estado === 'antes'
+      ? `As inscricoes do ${tipo === 'almoco' ? 'almoco' : 'jantar'} abrem as ${janela.inicio}.`
+      : `As inscricoes do ${tipo === 'almoco' ? 'almoco' : 'jantar'} encerraram as ${janela.fim}.`;
+    return res.status(403).json({ error: msg });
   }
 
+  const data = hoje();
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
-    // Busca ou cria o usuario pela matricula
-    let [usuarios] = await conn.query(
-      'SELECT id FROM usuarios WHERE matricula = ?', [matricula]
+    const prioridade = await fila.temPrioridade(req.usuario.matricula, data, conn) ? 1 : 0;
+
+    const [existente] = await conn.query(
+      `SELECT id, status FROM reservas
+        WHERE usuario_id = ? AND tipo_refeicao = ? AND data_reserva = ? FOR UPDATE`,
+      [req.usuario.id, tipo, data]
     );
 
-    let usuarioId;
-    if (usuarios.length > 0) {
-      usuarioId = usuarios[0].id;
+    let id;
+    if (existente.length > 0) {
+      if (existente[0].status === 'ativa') {
+        await conn.rollback();
+        return res.status(409).json({ error: 'Voce ja possui reserva para esta refeicao hoje.' });
+      }
+      // Reserva cancelada antes: reativa, mas entra no fim da fila.
+      id = existente[0].id;
       await conn.query(
-        'UPDATE usuarios SET nome = ?, prioridade = ? WHERE id = ?',
-        [nome, prioridade || 'nao', usuarioId]
+        `UPDATE reservas
+            SET status = 'ativa', prioridade = ?, criada_em = NOW(3),
+                cancelada_em = NULL, cancelada_por = NULL
+          WHERE id = ?`,
+        [prioridade, id]
       );
     } else {
-      const [result] = await conn.query(
-        'INSERT INTO usuarios (nome, matricula, prioridade) VALUES (?, ?, ?)',
-        [nome, matricula, prioridade || 'nao']
+      const [r] = await conn.query(
+        `INSERT INTO reservas (usuario_id, tipo_refeicao, data_reserva, prioridade)
+         VALUES (?, ?, ?, ?)`,
+        [req.usuario.id, tipo, data, prioridade]
       );
-      usuarioId = result.insertId;
+      id = r.insertId;
     }
-
-    // Verifica reserva duplicada para hoje
-    const [duplicadas] = await conn.query(
-      `SELECT id FROM reservas
-        WHERE usuario_id = ? AND tipo_refeicao = ? AND data_reserva = CURDATE()`,
-      [usuarioId, tipo_refeicao]
-    );
-
-    if (duplicadas.length > 0) {
-      await conn.rollback();
-      return res.status(409).json({ error: 'Reserva ja cadastrada para hoje nesta refeicao' });
-    }
-
-    const [result] = await conn.query(
-      `INSERT INTO reservas (usuario_id, tipo_refeicao, data_reserva)
-       VALUES (?, ?, CURDATE())`,
-      [usuarioId, tipo_refeicao]
-    );
 
     await conn.commit();
 
-    res.status(201).json({
-      id: result.insertId,
-      usuario_id: usuarioId,
-      nome,
-      matricula,
-      prioridade: prioridade || 'nao',
-      tipo_refeicao
-    });
+    const [reserva] = await fila.consultar({ data, tipo, usuarioId: req.usuario.id });
+    res.status(201).json({ reserva });
   } catch (err) {
     await conn.rollback();
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Voce ja possui reserva para esta refeicao hoje.' });
+    }
     console.error(err);
-    res.status(500).json({ error: 'Erro ao cadastrar reserva' });
+    res.status(500).json({ error: 'Erro ao registrar a reserva.' });
   } finally {
     conn.release();
   }
 });
 
-// DELETE /api/reservas → resetar lista (reservas + usuarios)
-router.delete('/', async (req, res) => {
-  const conn = await pool.getConnection();
+// DELETE /api/reservas/:id -> o proprio usuario cancela (so reservas de hoje)
+router.delete('/:id', async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Reserva invalida.' });
+
   try {
-    await conn.beginTransaction();
-    await conn.query('DELETE FROM reservas');
-    await conn.query('DELETE FROM usuarios');
-    await conn.commit();
-    res.json({ message: 'Lista resetada com sucesso' });
+    const [r] = await pool.query(
+      `UPDATE reservas
+          SET status = 'cancelada', cancelada_em = NOW(), cancelada_por = ?
+        WHERE id = ? AND usuario_id = ? AND status = 'ativa' AND data_reserva = ?`,
+      [req.usuario.matricula, id, req.usuario.id, hoje()]
+    );
+    if (r.affectedRows === 0) {
+      return res.status(404).json({ error: 'Reserva nao encontrada ou ja cancelada.' });
+    }
+    res.json({ message: 'Reserva cancelada.' });
   } catch (err) {
-    await conn.rollback();
     console.error(err);
-    res.status(500).json({ error: 'Erro ao resetar lista' });
-  } finally {
-    conn.release();
+    res.status(500).json({ error: 'Erro ao cancelar a reserva.' });
   }
 });
 

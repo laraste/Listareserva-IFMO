@@ -789,3 +789,9 @@
     }
   }
   
+  /* ESTADOS DINAMICOS */
+  .status-dot.aberta { background: #2f9e5f; box-shadow: 0 0 0 4px rgba(47,158,95,.18); }
+  .status-dot.antes { background: #d9a441; }
+  .status-dot.encerrada { background: #b3bdb6; }
+  .status-dot.reservada { background: #20513d; }
+  .meal-button.desabilitado { background: #aebbb2; pointer-events: none; }
