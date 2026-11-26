@@ -1,300 +1,255 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f7ef">
   <title>Administração | Reserva IFRN</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a href="lista.html" class="brand">
-      <span class="brand-symbol"><i class="bx bx-food-menu"></i></span>
-      <span>Reserva <small>IFRN</small></span>
-    </a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
 
-    <nav class="navigation" aria-label="Navegação principal">
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-home-alt-2"></i><span>Início</span>
-      </a>
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-food-menu"></i><span>Lista de espera</span>
-      </a>
-      <a href="posicao.html" class="nav-link">
-        <i class="bx bx-list-ol"></i><span>Minha posição</span>
-      </a>
-      <a href="perfil.html" class="nav-link">
-        <i class="bx bx-user"></i><span>Perfil</span>
-      </a>
-      <a href="admin.html" class="nav-link active">
-        <i class="bx bx-shield-quarter"></i><span>Administração</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="notice">
-        <i class="bx bx-info-circle"></i>
-        <strong>Área administrativa</strong>
-        <p>Confira os dados antes de alterar vagas ou limpar uma lista.</p>
-      </div>
-      <div class="sidebar-user">
-        <span class="avatar">A</span>
-        <div>
-          <strong>Administrador</strong>
-          <small>Painel de gestão</small>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <button class="mobile-menu" id="mobileMenu" type="button"
-      aria-label="Abrir menu" aria-expanded="false">
-      <i class="bx bx-menu"></i>
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
     </button>
 
     <header class="page-header">
       <div>
-        <span class="eyebrow">RESERVA IFRN</span>
+        <span class="eyebrow">SETOR DE RESERVAS</span>
         <h1>Painel administrativo</h1>
-        <p>Gerencie vagas, auxílios, acompanhe as inscrições e gere relatórios.</p>
+        <p>Vagas, calendário, listas, prioridades e acessos.</p>
       </div>
-      <div class="date-chip">
-        <i class="bx bx-calendar"></i>
-        <span id="currentDate"></span>
-      </div>
+      <div class="date-chip"><i class="bx bx-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
     </header>
 
-    <section class="panel">
-      <div class="toolbar">
-        <label class="filter-label" for="diaSelecionado">Dia</label>
-        <input id="diaSelecionado" type="date">
-        <span class="inline-message">Resumo, vagas e lista abaixo são do dia escolhido.</span>
-      </div>
-    </section>
+    <div class="tabs" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" data-aba="dia">Dia</button>
+      <button type="button" role="tab" data-aba="reservas">Reservas</button>
+      <button type="button" role="tab" data-aba="calendario">Calendário</button>
+      <button type="button" role="tab" data-aba="prioridades">Prioridades</button>
+      <button type="button" role="tab" data-aba="regras">Regras</button>
+      <button type="button" role="tab" data-aba="acessos">Acessos</button>
+      <button type="button" role="tab" data-aba="registro">Registro</button>
+    </div>
 
-    <section class="stats-grid" aria-label="Resumo das inscrições">
-      <article class="stat-card">
-        <span class="stat-icon"><i class="bx bx-users"></i></span>
-        <p>Total de inscrições</p>
-        <strong id="totalRequests">0</strong>
-        <small>Almoço e jantar</small>
-      </article>
-      <article class="stat-card">
-        <span class="stat-icon lunch-color"><i class="bx bx-sun"></i></span>
-        <p>Almoço</p>
-        <strong id="lunchRequests">0</strong>
-        <small id="lunchDetail">—</small>
-      </article>
-      <article class="stat-card">
-        <span class="stat-icon dinner-color"><i class="bx bx-moon"></i></span>
-        <p>Jantar</p>
-        <strong id="dinnerRequests">0</strong>
-        <small id="dinnerDetail">—</small>
-      </article>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <h2><i class="bx bx-slider-alt"></i> Configurar vagas</h2>
-          <p id="vacancyHelp">Defina o número de vagas de cada refeição para o dia escolhido.</p>
+    <div class="tab-panel" data-painel="dia" role="tabpanel">
+      <section class="panel">
+        <div class="form-row">
+          <label class="field"><span>Dia</span><input id="dia" type="date" required></label>
+          <button class="button secondary" type="button" id="atualizarDia"><i class="bx bx-refresh" aria-hidden="true"></i> Atualizar</button>
+          <button class="button secondary" type="button" id="imprimir"><i class="bx bx-printer" aria-hidden="true"></i> Imprimir confirmados / salvar PDF</button>
         </div>
-      </div>
+      </section>
+      <div id="avisoVagas"></div>
+      <section class="grid grid-2" id="resumo" aria-live="polite"></section>
 
-      <form id="vacancyForm" class="vacancy-grid">
-        <label class="field-card">
-          <span class="field-title"><i class="bx bx-sun"></i> Almoço</span>
-          <span class="field-description">Inscrições: 12h às 12h20</span>
-          <span class="input-label">Quantidade de vagas</span>
-          <input id="lunchVacancies" type="number" min="0" step="1" required value="0">
-        </label>
+      <section class="panel">
+        <h2>Incluir alguém na lista</h2>
+        <p>Para quem não conseguiu se inscrever <strong>hoje</strong>, a partir da abertura das inscrições. Se a lista já fechou, a pessoa entra no fim.</p>
+        <form id="inclusaoForm" class="form-grid">
+          <label class="field"><span>Matrícula</span><input name="matricula" required maxlength="20"></label>
+          <label class="field"><span>Nome (só se nunca entrou no sistema)</span><input name="nome" maxlength="150"></label>
+          <label class="field"><span>Refeição</span><select name="tipo"><option value="almoco">Almoço</option><option value="jantar">Jantar</option></select></label>
+          <label class="field"><span>Justificativa</span><input name="justificativa" required minlength="3" maxlength="255"></label>
+          <div class="actions"><button class="button" type="submit">Incluir na lista</button></div>
+        </form>
+      </section>
+    </div>
 
-        <label class="field-card">
-          <span class="field-title"><i class="bx bx-moon"></i> Jantar</span>
-          <span class="field-description">Inscrições: 18h às 18h20</span>
-          <span class="input-label">Quantidade de vagas</span>
-          <input id="dinnerVacancies" type="number" min="0" step="1" required value="0">
-        </label>
-
-        <div class="form-actions">
-          <button class="primary-button" type="submit">
-            <i class="bx bx-save"></i> Salvar para este dia
-          </button>
-          <button class="secondary-button" id="saveDefault" type="button">
-            <i class="bx bx-calendar-check"></i> Usar como padrão de todos os dias
-          </button>
-          <span id="vacancyMessage" class="inline-message" role="status"></span>
-        </div>
-      </form>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading section-heading-wrap">
-        <div>
-          <h2><i class="bx bx-file"></i> Reservas e listas</h2>
-          <p>Busque por ano, data, refeição, aluno, prioridade ou situação.</p>
-        </div>
-        <button class="secondary-button" id="reportButton" type="button">
-          <i class="bx bx-bar-chart-alt-2"></i> Gerar relatório do dia
-        </button>
-      </div>
-
-      <div class="toolbar toolbar-wrap">
-        <select id="filtroEscopo" aria-label="Período">
-          <option value="dia">Somente o dia escolhido</option>
-          <option value="ano">Ano inteiro</option>
-        </select>
-        <select id="filtroAno" aria-label="Ano"></select>
-        <select id="mealFilter" aria-label="Refeição">
-          <option value="">Almoço e jantar</option>
-          <option value="almoco">Almoço</option>
-          <option value="jantar">Jantar</option>
-        </select>
-        <select id="filtroPrioridade" aria-label="Prioridade">
-          <option value="">Qualquer prioridade</option>
-          <option value="sim">Com prioridade</option>
-          <option value="nao">Sem prioridade</option>
-        </select>
-        <select id="filtroSituacao" aria-label="Situação">
-          <option value="">Qualquer situação</option>
-          <option value="confirmada">Confirmadas</option>
-          <option value="espera">Em espera</option>
-          <option value="cancelada">Canceladas</option>
-        </select>
-        <input id="filtroBusca" type="search" placeholder="Nome ou matrícula" aria-label="Buscar aluno">
-        <button class="secondary-button" id="refreshButton" type="button">
-          <i class="bx bx-refresh"></i> Atualizar
-        </button>
-        <button class="primary-button" id="exportButton" type="button">
-          <i class="bx bx-download"></i> Exportar para Word
-        </button>
-      </div>
-
-      <div class="table-summary" id="listSummary"></div>
-
+    <div class="tab-panel" data-painel="reservas" role="tabpanel" hidden>
+      <section class="panel">
+        <h2>Reservas</h2>
+        <form id="filtros" class="form-row">
+          <label class="field"><span>De</span><input type="date" name="de"></label>
+          <label class="field"><span>Até</span><input type="date" name="ate"></label>
+          <label class="field"><span>Refeição</span><select name="tipo"><option value="">Todas</option><option value="almoco">Almoço</option><option value="jantar">Jantar</option></select></label>
+          <label class="field"><span>Prioridade</span><select name="prioridade">
+            <option value="">Todas</option><option value="sim">Com prioridade</option><option value="nao">Sem prioridade</option></select></label>
+          <label class="field"><span>Motivo</span><select name="categoria">
+        <option value="">Todos</option><option value="auxilio_alimentacao">Auxílio alimentação</option><option value="bolsista">Bolsista</option><option value="gremista">Grêmio</option><option value="contraturno">Contraturno</option></select></label>
+      <label class="field"><span>Situação</span><select name="situacao">
+            <option value="">Todas</option><option value="confirmada">Confirmadas</option><option value="espera">Em espera</option><option value="cancelada">Canceladas</option></select></label>
+          <label class="field"><span>Presença</span><select name="presenca">
+            <option value="">Todas</option><option value="presente">Presentes</option><option value="falta">Faltas</option></select></label>
+          <label class="field grow"><span>Nome ou matrícula</span><input type="search" name="busca" maxlength="60"></label>
+          <a class="button" id="baixarCsv" href="#"><i class="bx bx-download" aria-hidden="true"></i> Baixar planilha (CSV)</a>
+        </form>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th>Posição</th>
-              <th>Data</th>
-              <th>Refeição</th>
-              <th>Matrícula</th>
-              <th>Nome</th>
-              <th>Curso</th>
-              <th>Prioridade</th>
-              <th>Situação</th>
-              <th>Inscrição</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="requestsTable">
-            <tr><td colspan="10" class="empty-cell">Carregando…</td></tr>
-          </tbody>
+          <thead><tr><th>Posição</th><th>Data</th><th>Refeição</th><th>Matrícula</th><th>Nome</th><th>Prioridade</th><th>Situação</th><th>Presença</th><th>Ações</th></tr></thead>
+          <tbody id="tabelaReservas"><tr><td colspan="9" class="empty-cell">Carregando…</td></tr></tbody>
         </table>
       </div>
-      <p class="table-note">
-        A posição segue a regra da fila: quem tem auxílio vem primeiro; depois, a ordem de inscrição.
-        As primeiras posições, até o número de vagas do dia, ficam confirmadas.
-      </p>
-    </section>
+        <div class="pager" id="paginasReservas"></div>
+      </section>
+    </div>
 
-    <section class="panel report-panel" id="reportPanel" hidden>
-      <div class="section-heading">
-        <div>
-          <h2><i class="bx bx-bar-chart-alt-2"></i> Relatório do dia</h2>
-          <p id="reportSubtitle"></p>
+    <div class="tab-panel" data-painel="calendario" role="tabpanel" hidden>
+      <section class="panel">
+        <h2>Calendário</h2>
+        <p>Marque feriados e mude vagas ou horários de um dia ou de um período. Listas já encerradas guardam as vagas da época.</p>
+        <div class="form-row">
+          <label class="field"><span>A partir de</span><input type="date" id="calInicio"></label>
         </div>
-      </div>
-      <div id="reportContent" class="report-content"></div>
-      <button class="secondary-button" id="closeReport" type="button">Fechar relatório</button>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading section-heading-wrap">
-        <div>
-          <h2><i class="bx bx-id-card"></i> Auxílio estudantil (prioridade)</h2>
-          <p>Quem estiver aqui, no ano da reserva, é atendido com prioridade na fila.</p>
-        </div>
-      </div>
-
-      <form id="auxilioForm" class="aux-form">
-        <label class="aux-field">
-          <span class="input-label">Ano</span>
-          <input id="auxAno" type="number" min="2000" max="2100" required>
-        </label>
-        <label class="aux-field aux-grow">
-          <span class="input-label">Matrículas (uma por linha; opcional: matrícula;nome)</span>
-          <textarea id="auxLista" rows="4" placeholder="20231012030001;Maria da Silva&#10;20231012030002" required></textarea>
-        </label>
-        <div class="form-actions">
-          <button class="primary-button" type="submit"><i class="bx bx-plus"></i> Cadastrar auxílios</button>
-          <span id="auxMessage" class="inline-message" role="status"></span>
-        </div>
-      </form>
-
-      <div class="toolbar toolbar-wrap">
-        <select id="auxFiltroAno" aria-label="Ano dos auxílios"></select>
-        <input id="auxBusca" type="search" placeholder="Nome ou matrícula" aria-label="Buscar auxílio">
-      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Ano</th><th>Matrícula</th><th>Nome</th><th>Tipo</th><th></th></tr></thead>
-          <tbody id="auxTable"><tr><td colspan="5" class="empty-cell">Carregando…</td></tr></tbody>
+          <thead><tr><th>Data</th><th>Refeição</th><th>Funcionamento</th><th>Vagas</th><th>Inscrições</th><th>Observação</th><th></th></tr></thead>
+          <tbody id="tabelaCalendario"><tr><td colspan="7" class="empty-cell">Carregando…</td></tr></tbody>
         </table>
       </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <h2><i class="bx bx-shield-quarter"></i> Administradores</h2>
-          <p>Lista fixa, vinda do servidor (ADMIN_MATRICULAS no .env). Quem está fora dela não vê o link Administração nem acessa este painel.</p>
+    <div class="tab-panel" data-painel="prioridades" role="tabpanel" hidden>
+      <section class="panel">
+        <h2>Enviar uma lista de prioridade</h2>
+        <p>Uma vez por semestre ou quando a lista mudar. Cole o que copiou do SUAP ou de uma planilha, ou escolha um
+          arquivo CSV: o sistema encontra as matrículas sozinho. O contraturno também é detectado automaticamente
+          quando o estudante entra.</p>
+        <form id="prioridadeForm" class="form-grid">
+          <label class="field full"><span>Categoria</span>
+            <select name="categoria" required>
+              <option value="auxilio_alimentacao">Auxílio alimentação</option>
+              <option value="bolsista">Bolsistas (todas as bolsas)</option>
+              <option value="gremista">Integrantes do grêmio</option>
+              <option value="contraturno">Aula no contraturno</option>
+            </select></label>
+          <label class="field"><span>Vale de</span><input type="date" name="data_inicio" required></label>
+          <label class="field"><span>Até</span><input type="date" name="data_fim" required></label>
+          <label class="field full"><span>Observação (opcional)</span><input name="observacao" maxlength="255" placeholder="Ex.: edital 02/2026"></label>
+          <label class="field full"><span>Arquivo CSV ou TXT (opcional)</span><input type="file" id="prioridadeArquivo" accept=".csv,.txt,text/csv,text/plain"></label>
+          <label class="field full"><span>Matrículas</span>
+            <textarea name="texto" rows="6" required placeholder="20231012030001&#10;20231012030002;Maria da Silva"></textarea></label>
+          <label class="check full"><input type="checkbox" name="completa"> Esta é a lista completa: quem não estiver nela perde esta prioridade</label>
+          <div class="actions full"><button class="button" type="submit">Conferir e salvar</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Quem tem prioridade</h2>
+        <div class="form-row">
+          <input type="search" id="prioBusca" placeholder="Nome ou matrícula" aria-label="Buscar" maxlength="60">
+          <select id="prioCategoria" aria-label="Categoria">
+            <option value="">Todas as categorias</option>
+            <option value="auxilio_alimentacao">Auxílio alimentação</option>
+            <option value="bolsista">Bolsista</option>
+            <option value="gremista">Grêmio</option>
+            <option value="contraturno">Contraturno</option>
+          </select>
+          <select id="prioOrigem" aria-label="Origem">
+            <option value="">Todas as origens</option>
+            <option value="importacao">Lista do setor</option>
+            <option value="professor">Lista de docente</option>
+            <option value="suap">Horário do SUAP</option>
+          </select>
+          <label class="check"><input type="checkbox" id="prioInativos"> Mostrar desativados</label>
         </div>
-      </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Estudante</th><th>Categoria</th><th>Quando vale</th><th>Origem</th><th></th></tr></thead>
+            <tbody id="tabelaPrioridades"><tr><td colspan="5" class="empty-cell">Carregando…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager" id="paginasPrioridades"></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" data-painel="regras" role="tabpanel" hidden>
+      <section class="panel">
+        <h2>Regras gerais</h2>
+        <p>Valem para os dias sem ajuste no calendário e não alteram listas já encerradas.</p>
+        <form id="regrasForm">
+          <div class="form-grid">
+            <label class="field"><span>Vagas padrão — almoço</span><input type="number" name="vagas_almoco" min="0" max="100000" required></label>
+            <label class="field"><span>Vagas padrão — jantar</span><input type="number" name="vagas_jantar" min="0" max="100000" required></label>
+            <label class="field"><span>Aluno pode cancelar o almoço até</span><input type="time" name="prazo_almoco" required></label>
+            <label class="field"><span>Aluno pode cancelar o jantar até</span><input type="time" name="prazo_jantar" required></label>
+          </div>
+          <p></p>
+          <fieldset><legend>Dias com refeição</legend><div class="actions" id="diasSemana"></div></fieldset>
+          <fieldset>
+            <legend>Prioridades</legend>
+            <p class="muted">Maior número vem primeiro na fila. Números iguais seguem a ordem de inscrição. 0 desliga a categoria.</p>
+            <div class="form-grid">
+              <label class="field"><span>Auxílio alimentação</span><input type="number" name="nivel_auxilio_alimentacao" min="0" max="9" required></label>
+              <label class="field"><span>Bolsistas</span><input type="number" name="nivel_bolsista" min="0" max="9" required></label>
+              <label class="field"><span>Grêmio</span><input type="number" name="nivel_gremista" min="0" max="9" required></label>
+              <label class="field"><span>Contraturno</span><input type="number" name="nivel_contraturno" min="0" max="9" required></label>
+              <label class="check full"><input type="checkbox" name="contraturno_automatico"> Detectar o contraturno pelo horário de aulas do SUAP</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Faltas</legend>
+            <div class="form-grid">
+              <label class="field"><span>Suspender ao atingir quantas faltas (0 = não suspender)</span><input type="number" name="faltas_limite" min="0" max="100" required></label>
+              <label class="field"><span>Contando as faltas dos últimos (dias)</span><input type="number" name="faltas_janela_dias" min="1" max="365" required></label>
+              <label class="field"><span>Duração da suspensão (dias após a última falta)</span><input type="number" name="suspensao_dias" min="1" max="365" required></label>
+            </div>
+          </fieldset>
+          <button class="button" type="submit">Salvar regras</button>
+        </form>
+      </section>
+      <section class="panel panel-danger">
+        <h2>Cancelar uma lista inteira</h2>
+        <p>Cancela todas as reservas ativas de uma refeição (hoje ou datas futuras). O histórico é mantido.</p>
+        <form id="cancelarListaForm" class="form-row">
+          <label class="field"><span>Data</span><input type="date" name="data" required></label>
+          <label class="field"><span>Refeição</span><select name="tipo"><option value="almoco">Almoço</option><option value="jantar">Jantar</option></select></label>
+          <button class="button danger" type="submit">Cancelar lista</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="tab-panel" data-painel="acessos" role="tabpanel" hidden>
+      <section class="panel" id="novoAcesso" hidden>
+        <h2>Dar acesso</h2>
+        <p>Cantina: só registra presença. Docente: envia listas de contraturno. Setor (Serviço Social): usa este painel e a cantina. Administração: também define acessos.</p>
+        <form id="papelForm" class="form-row">
+          <label class="field"><span>Matrícula</span><input name="matricula" required maxlength="20"></label>
+          <label class="field grow"><span>Nome</span><input name="nome" maxlength="150"></label>
+          <label class="field"><span>Papel</span><select name="papel">
+            <option value="cantina">Cantina</option><option value="professor">Docente</option><option value="setor">Serviço Social / Setor</option><option value="admin">Administração</option></select></label>
+          <button class="button" type="submit">Salvar acesso</button>
+        </form>
+      </section>
+      <section class="panel">
+        <h2>Quem tem acesso</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Matrícula</th><th>Nome</th></tr></thead>
-          <tbody id="adminTable"></tbody>
+          <thead><tr><th>Matrícula</th><th>Nome</th><th>Papel</th><th></th></tr></thead>
+          <tbody id="tabelaPapeis"><tr><td colspan="4" class="empty-cell">Carregando…</td></tr></tbody>
         </table>
       </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="panel danger-panel">
-      <div class="danger-heading">
-        <span class="danger-icon"><i class="bx bx-error-circle"></i></span>
-        <div>
-          <h2>Cancelar lista inteira</h2>
-          <p>Cancela todas as reservas ativas da refeição e do dia escolhidos.</p>
-        </div>
+    <div class="tab-panel" data-painel="registro" role="tabpanel" hidden>
+      <section class="panel">
+        <h2>Registro de ações</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhes</th></tr></thead>
+          <tbody id="tabelaLogs"><tr><td colspan="4" class="empty-cell">Carregando…</td></tr></tbody>
+        </table>
       </div>
-      <div class="toolbar">
-        <select id="resetMeal" aria-label="Refeição a cancelar">
-          <option value="almoco">Almoço</option>
-          <option value="jantar">Jantar</option>
-        </select>
-        <button class="danger-button" id="resetButton" type="button">
-          <i class="bx bx-trash"></i> Cancelar lista
-        </button>
-      </div>
-      <p class="danger-note">
-        Cada dia tem sua própria lista, então não é preciso resetar nada no dia seguinte.
-        As reservas canceladas continuam no histórico e a ação fica registrada em log com seu nome.
-      </p>
-    </section>
+        <div class="pager" id="paginasLogs"></div>
+      </section>
+    </div>
 
-    <footer class="page-footer">
-      Reserva IFRN <span>•</span> Painel administrativo
-    </footer>
+    <div class="print-area" id="impressao"></div>
+
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
   </main>
-
   <script src="js/common.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-calendario.js"></script>
+  <script src="js/admin-cadastros.js"></script>
 </body>
 </html>

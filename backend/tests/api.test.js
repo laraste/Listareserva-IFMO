@@ -1,306 +1,173 @@
-// Teste de integracao: precisa de um MySQL acessivel (veja DB_* no ambiente).
-// Usa um banco SEPARADO ("lista_reserva_teste") e um SUAP simulado local.
-//   DB_HOST=localhost DB_PORT=3307 DB_USER=root npm test
+// Login, acesso e seguranca.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
-const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const mysql = require('mysql2/promise');
+const { ctx, subir, descer, zerar, chamar, logar, reservar } = require('./ajuda');
 
-process.env.DB_NAME = 'lista_reserva_teste';
-process.env.VALIDAR_JANELA = 'false';
-process.env.JWT_SECRET = 'segredo-de-teste';
-process.env.ADMIN_MATRICULAS = '900001';
-process.env.DB_HOST = process.env.DB_HOST || 'localhost';
-process.env.DB_USER = process.env.DB_USER || 'root';
-
-// ---- SUAP simulado ----
-const USUARIOS = {
-  '900001': { senha: 'admin', nome: 'Setor Reservas', tipo: 'Servidor' },
-  '2023001': { senha: 'a', nome: 'Aluno Um', tipo: 'Aluno' },
-  '2023002': { senha: 'b', nome: 'Aluno Dois', tipo: 'Aluno' },
-  '2023003': { senha: 'c', nome: 'Aluno Tres (auxilio)', tipo: 'Aluno' },
-  '2023004': { senha: 'd', nome: 'Aluno Quatro (auxilio antes do login)', tipo: 'Aluno' }
-};
-const suapFalso = http.createServer((req, res) => {
-  let corpo = '';
-  req.on('data', d => { corpo += d; });
-  req.on('end', () => {
-    res.setHeader('Content-Type', 'application/json');
-    if (req.url === '/api/token/pair') {
-      const { username, password } = JSON.parse(corpo);
-      const u = USUARIOS[username];
-      if (!u || u.senha !== password) { res.statusCode = 401; return res.end('{"detail":"no"}'); }
-      return res.end(JSON.stringify({ access: 'tok-' + username, refresh: 'x' }));
-    }
-    const matricula = (req.headers.authorization || '').replace('Bearer tok-', '');
-    const u = USUARIOS[matricula];
-    if (!u) { res.statusCode = 401; return res.end('{}'); }
-    if (req.url === '/api/rh/eu/') {
-      return res.end(JSON.stringify({
-        identificacao: matricula, nome_usual: u.nome, campus: 'MO',
-        tipo_usuario: u.tipo, email: matricula + '@ifrn.edu.br', foto: '/media/f.jpg'
-      }));
-    }
-    if (req.url === '/api/ensino/meus-dados-aluno/') {
-      if (u.tipo !== 'Aluno') { res.statusCode = 404; return res.end('{}'); }
-      return res.end(JSON.stringify({ curso: 'Informatica' }));
-    }
-    res.statusCode = 404; res.end('{}');
-  });
-});
-
-let base, servidor, pool;
-
-async function chamar(caminho, { metodo = 'GET', corpo, cookie } = {}) {
-  const r = await fetch(base + caminho, {
-    method: metodo,
-    headers: {
-      ...(corpo ? { 'Content-Type': 'application/json' } : {}),
-      ...(cookie ? { Cookie: cookie } : {})
-    },
-    body: corpo ? JSON.stringify(corpo) : undefined
-  });
-  let json = null;
-  try { json = await r.json(); } catch (_) {}
-  return { status: r.status, json, cookie: (r.headers.get('set-cookie') || '').split(';')[0] };
-}
-
-async function logar(matricula) {
-  const r = await chamar('/api/auth/login', { metodo: 'POST', corpo: { matricula, senha: USUARIOS[matricula].senha } });
-  assert.equal(r.status, 200, JSON.stringify(r.json));
-  return r.cookie;
-}
-
-test.before(async () => {
-  await new Promise(r => suapFalso.listen(0, r));
-  process.env.SUAP_URL = `http://127.0.0.1:${suapFalso.address().port}`;
-
-  // Cria o banco de teste a partir do schema real
-  const admin = await mysql.createConnection({
-    host: process.env.DB_HOST, port: process.env.DB_PORT || 3306,
-    user: process.env.DB_USER, password: process.env.DB_PASSWORD || '', multipleStatements: true
-  });
-  await admin.query('DROP DATABASE IF EXISTS lista_reserva_teste');
-  const sql = fs.readFileSync(path.join(__dirname, '..', '..', 'database', 'schema.sql'), 'utf8')
-    .replace(/lista_reserva/g, 'lista_reserva_teste');
-  await admin.query(sql);
-  await admin.end();
-
-  pool = require('../db');
-  const app = require('../server');
-  await new Promise(r => { servidor = app.listen(0, r); });
-  base = `http://127.0.0.1:${servidor.address().port}`;
-});
-
-test.after(async () => {
-  servidor?.close();
-  suapFalso.close();
-  await pool?.end();
-});
+test.before(subir);
+test.after(descer);
+test.beforeEach(zerar);
 
 test('rotas protegidas exigem login', async () => {
-  assert.equal((await chamar('/api/reservas/hoje')).status, 401);
-  assert.equal((await chamar('/api/admin/resumo')).status, 401);
+  for (const rota of ['/api/reservas/hoje', '/api/admin/resumo', '/api/cantina/lista?tipo=almoco']) {
+    assert.equal((await chamar(rota)).status, 401, rota);
+  }
 });
 
-test('login com senha errada e rejeitado', async () => {
-  const r = await chamar('/api/auth/login', { metodo: 'POST', corpo: { matricula: '2023001', senha: 'errada' } });
-  assert.equal(r.status, 401);
-});
-
-test('login valida no SUAP, cria usuario e nao guarda senha', async () => {
+test('login pelo SUAP cria o usuario e nao guarda senha nem e-mail', async () => {
   const cookie = await logar('2023001');
   const me = await chamar('/api/auth/me', { cookie });
   assert.equal(me.json.usuario.matricula, '2023001');
-  assert.equal(me.json.usuario.curso, 'Informatica');
-  assert.equal(me.json.usuario.admin, false);
+  assert.equal(me.json.usuario.curso, 'Informática');
+  assert.equal(me.json.usuario.papel, null);
 
-  const [cols] = await pool.query("SHOW COLUMNS FROM usuarios WHERE Field LIKE '%senha%'");
-  assert.equal(cols.length, 0);
+  const [cols] = await ctx.pool.query('SHOW COLUMNS FROM usuarios');
+  assert.equal(cols.some(c => /senha|email/.test(c.Field)), false);
 });
 
-test('aluno nao acessa o painel admin; admin acessa', async () => {
-  const aluno = await logar('2023001');
-  assert.equal((await chamar('/api/admin/resumo', { cookie: aluno })).status, 403);
-  const adm = await logar('900001');
-  assert.equal((await chamar('/api/admin/resumo', { cookie: adm })).status, 200);
+test('nao existe login por matricula e senha: so o SUAP', async () => {
+  const r = await chamar('/api/auth/login', { metodo: 'POST', corpo: { matricula: '2023001', senha: 'x' } });
+  assert.equal(r.status, 404);
+  const pagina = (await chamar('/index.html')).texto;
+  assert.equal(/<input|type="password"/.test(pagina), false);
+  assert.match(pagina, /Entrar com o SUAP/);
+
+  const destino = new URL((await chamar('/api/auth/suap')).headers.get('location'));
+  assert.equal(destino.pathname, '/o/authorize/');
+  assert.equal(destino.searchParams.get('response_type'), 'code');
+  assert.equal(destino.searchParams.has('scope'), false);
 });
 
-test('fila: prioridade (auxilio) vem primeiro, depois ordem de chegada; vagas limitam', async () => {
-  const adm = await logar('900001');
-  const a1 = await logar('2023001');
-  const a2 = await logar('2023002');
-  const a3 = await logar('2023003');
-
-  // 2 vagas de almoco hoje; aluno 3 tem auxilio
-  const hojeStr = (await chamar('/api/reservas/hoje', { cookie: a1 })).json.data;
-  const v = await chamar('/api/admin/vagas', { metodo: 'PUT', cookie: adm, corpo: { data: hojeStr, almoco: 2, jantar: 1 } });
-  assert.equal(v.status, 200);
-  const aux = await chamar('/api/admin/auxilios', {
-    metodo: 'POST', cookie: adm, corpo: { ano: Number(hojeStr.slice(0, 4)), itens: [{ matricula: '2023003', nome: 'Aluno Tres' }] }
-  });
-  assert.equal(aux.status, 201);
-
-  const r1 = await chamar('/api/reservas', { metodo: 'POST', cookie: a1, corpo: { tipo_refeicao: 'almoco' } });
-  assert.equal(r1.status, 201);
-  assert.equal(r1.json.reserva.posicao, 1);
-  assert.equal(r1.json.reserva.prioridade, false);
-
-  // duplicada
-  const dup = await chamar('/api/reservas', { metodo: 'POST', cookie: a1, corpo: { tipo_refeicao: 'almoco' } });
-  assert.equal(dup.status, 409);
-
-  const r2 = await chamar('/api/reservas', { metodo: 'POST', cookie: a2, corpo: { tipo_refeicao: 'almoco' } });
-  assert.equal(r2.json.reserva.posicao, 2);
-  assert.equal(r2.json.reserva.situacao, 'confirmada');
-
-  // aluno 3 chega por ultimo mas tem prioridade -> posicao 1
-  const r3 = await chamar('/api/reservas', { metodo: 'POST', cookie: a3, corpo: { tipo_refeicao: 'almoco' } });
-  assert.equal(r3.json.reserva.prioridade, true);
-  assert.equal(r3.json.reserva.posicao, 1);
-  assert.equal(r3.json.reserva.situacao, 'confirmada');
-
-  // aluno 1 foi empurrado para a posicao 2 e o aluno 2 para 3 (espera)
-  const h1 = (await chamar('/api/reservas/hoje', { cookie: a1 })).json;
-  assert.equal(h1.refeicoes[0].minha_reserva.posicao, 2);
-  const h2 = (await chamar('/api/reservas/hoje', { cookie: a2 })).json;
-  assert.equal(h2.refeicoes[0].minha_reserva.posicao, 3);
-  assert.equal(h2.refeicoes[0].minha_reserva.situacao, 'espera');
-
-  // aluno 1 cancela -> aluno 2 sobe para confirmado
-  await chamar(`/api/reservas/${h1.refeicoes[0].minha_reserva.id}`, { metodo: 'DELETE', cookie: a1 });
-  const h2b = (await chamar('/api/reservas/hoje', { cookie: a2 })).json;
-  assert.equal(h2b.refeicoes[0].minha_reserva.posicao, 2);
-  assert.equal(h2b.refeicoes[0].minha_reserva.situacao, 'confirmada');
-
-  // um aluno nao cancela reserva de outro
-  const outro = await chamar(`/api/reservas/${h2b.refeicoes[0].minha_reserva.id}`, { metodo: 'DELETE', cookie: a1 });
-  assert.equal(outro.status, 404);
-
-  // resumo do admin
-  const resumo = (await chamar(`/api/admin/resumo?data=${hojeStr}`, { cookie: adm })).json;
-  assert.equal(resumo.refeicoes.almoco.inscritos, 2);
-  assert.equal(resumo.refeicoes.almoco.prioritarios, 1);
-  assert.equal(resumo.refeicoes.almoco.canceladas, 1);
-});
-
-test('vagas por dia: cada data tem seu proprio limite', async () => {
-  const adm = await logar('900001');
-  await chamar('/api/admin/vagas/padrao', { metodo: 'PUT', cookie: adm, corpo: { almoco: 50, jantar: 40 } });
-  const v = (await chamar('/api/admin/vagas?data=2030-01-15', { cookie: adm })).json;
-  assert.equal(v.dia.almoco.vagas, 50);
-  assert.equal(v.dia.almoco.ajustada, false);
-  await chamar('/api/admin/vagas', { metodo: 'PUT', cookie: adm, corpo: { data: '2030-01-15', almoco: 7, jantar: 8 } });
-  const v2 = (await chamar('/api/admin/vagas?data=2030-01-15', { cookie: adm })).json;
-  assert.equal(v2.dia.almoco.vagas, 7);
-  assert.equal((await chamar('/api/admin/vagas?data=2030-01-16', { cookie: adm })).json.dia.almoco.vagas, 50);
-});
-
-test('busca por ano e validacoes de entrada', async () => {
-  const adm = await logar('900001');
-  await pool.query(
-    `INSERT INTO reservas (usuario_id, tipo_refeicao, data_reserva)
-     SELECT id, 'jantar', '2024-05-10' FROM usuarios WHERE matricula = '2023001'`
-  );
-  const de2024 = (await chamar('/api/admin/reservas?ano=2024', { cookie: adm })).json.reservas;
-  assert.equal(de2024.length, 1);
-  assert.equal(de2024[0].data_reserva, '2024-05-10');
-
-  const aluno = await logar('2023001');
-  const minhas = (await chamar('/api/reservas/minhas?ano=2024', { cookie: aluno })).json;
-  assert.equal(minhas.reservas.length, 1);
-  assert.ok(minhas.anos.includes(2024));
-
-  assert.equal((await chamar('/api/admin/reservas?ano=abc', { cookie: adm })).status, 400);
-  assert.equal((await chamar('/api/admin/reservas?data=2026-02-31', { cookie: adm })).status, 400);
-  assert.equal((await chamar('/api/reservas', { metodo: 'POST', cookie: aluno, corpo: { tipo_refeicao: 'lanche' } })).status, 400);
-});
-
-test('servidor nao reserva; busca por nome funciona e trata caracteres especiais', async () => {
-  const adm = await logar('900001');
-  const r = await chamar('/api/reservas', { metodo: 'POST', cookie: adm, corpo: { tipo_refeicao: 'almoco' } });
-  assert.equal(r.status, 403);
-  const b = await chamar('/api/admin/reservas?busca=' + encodeURIComponent("%' OR 1=1 --"), { cookie: adm });
-  assert.equal(b.status, 200);
-  assert.equal(b.json.reservas.length, 0);
-});
-
-test('remover auxilio devolve a prioridade das reservas de hoje', async () => {
-  const adm = await logar('900001');
-  const lista = (await chamar('/api/admin/auxilios', { cookie: adm })).json.auxilios;
-  const alvo = lista.find(a => a.matricula === '2023003');
-  await chamar(`/api/admin/auxilios/${alvo.id}`, { metodo: 'DELETE', cookie: adm });
-  const a3 = await logar('2023003');
-  const h = (await chamar('/api/reservas/hoje', { cookie: a3 })).json;
-  assert.equal(h.prioridade, false);
-  assert.equal(h.refeicoes[0].minha_reserva.prioridade, false);
-});
-
-test('logout limpa a sessao', async () => {
+test('logout invalida o token, mesmo que alguem o tenha copiado', async () => {
   const cookie = await logar('2023001');
-  const out = await chamar('/api/auth/logout', { metodo: 'POST', cookie });
-  assert.equal(out.status, 200);
+  assert.equal((await chamar('/api/auth/logout', { metodo: 'POST', cookie })).status, 200);
+  assert.equal((await chamar('/api/auth/me', { cookie })).status, 401);
+  assert.equal((await chamar('/api/auth/me', { cookie: await logar('2023001') })).status, 200);
 });
 
-test('fila do dia: lista as posicoes para o estudante logado', async () => {
-  const cookie = await logar('2023001');
-  const r = await chamar('/api/reservas/fila?tipo=almoco', { cookie });
-  assert.equal(r.status, 200);
-  assert.equal(r.json.tipo, 'almoco');
-  assert.ok(typeof r.json.vagas === 'number');
-  assert.ok(Array.isArray(r.json.reservas));
-  for (const item of r.json.reservas) {
-    assert.ok(item.posicao >= 1);
-    assert.ok(item.nome);
-    assert.ok(typeof item.sou_eu === 'boolean');
-    assert.equal(Object.keys(item).includes('matricula'), false, 'nao expoe matricula');
+test('so estudantes do campus reservam', async () => {
+  for (const m of ['900001', '900003', '2023099']) {
+    const r = await reservar(await logar(m));
+    assert.equal(r.status, 403, m);
   }
-
-  // tipo invalido cai no padrao (almoco)
-  const padrao = await chamar('/api/reservas/fila?tipo=lanche', { cookie });
-  assert.equal(padrao.json.tipo, 'almoco');
-
-  // sem login nao ve a lista
-  assert.equal((await chamar('/api/reservas/fila')).status, 401);
+  assert.equal((await reservar(await logar('2023001'))).status, 201);
 });
 
-test('prioridade vale mesmo antes do primeiro login do aluno', async () => {
+test('papeis: aluno nao entra; setor, cantina e admin tem alcances diferentes', async () => {
   const adm = await logar('900001');
-  const hojeStr = (await chamar('/api/reservas/hoje', { cookie: adm })).json.data;
-  const aux = await chamar('/api/admin/auxilios', {
-    metodo: 'POST', cookie: adm,
-    corpo: { ano: Number(hojeStr.slice(0, 4)), itens: [{ matricula: '2023004' }] }
-  });
-  assert.equal(aux.status, 201);
-
-  // o aluno ainda nao tem cadastro local: o auxilio fica guardado pela matricula
-  const [semCadastro] = await pool.query("SELECT id FROM usuarios WHERE matricula = '2023004'");
-  assert.equal(semCadastro.length, 0);
-
-  const cookie = await logar('2023004');
-  const hoje = (await chamar('/api/reservas/hoje', { cookie })).json;
-  assert.equal(hoje.prioridade, true);
-});
-
-test('so a matricula configurada como admin entra no painel', async () => {
-  const adm = await logar('900001');
-  assert.equal((await chamar('/api/auth/me', { cookie: adm })).json.usuario.admin, true);
-
+  const setor = await logar('900002');
+  const cantina = await logar('900003');
   const aluno = await logar('2023001');
-  const me = await chamar('/api/auth/me', { cookie: aluno });
-  assert.equal(me.json.usuario.admin, false);
-  assert.equal((await chamar('/api/admin/resumo', { cookie: aluno })).status, 403);
+  const acesso = async (cookie) => [
+    (await chamar('/api/admin/resumo', { cookie })).status,
+    (await chamar('/api/cantina/lista?tipo=almoco', { cookie })).status
+  ];
 
-  // a lista de administradores vem do .env e e somente leitura
-  const lista = await chamar('/api/admin/administradores', { cookie: adm });
-  assert.equal(lista.status, 200);
-  assert.deepEqual(lista.json.administradores.map(a => a.matricula), ['900001']);
+  assert.deepEqual(await acesso(aluno), [403, 403]);
+  assert.deepEqual(await acesso(setor), [403, 403]);
 
-  // nao ha cadastro de administrador pelo painel
-  const add = await chamar('/api/admin/administradores', {
-    metodo: 'POST', cookie: adm, corpo: { matricula: '2023001' }
+  const definir = (cookie, m, papel) =>
+    chamar(`/api/admin/papeis/${m}`, { metodo: 'PUT', cookie, corpo: { papel } });
+  assert.equal((await definir(adm, '900002', 'setor')).status, 200);
+  assert.equal((await definir(adm, '900003', 'cantina')).status, 200);
+
+  assert.deepEqual(await acesso(setor), [200, 200]);
+  assert.deepEqual(await acesso(cantina), [403, 200]);
+
+  // So administrador muda acessos; o administrador do .env e intocavel.
+  assert.equal((await definir(setor, '2023001', 'admin')).status, 403);
+  assert.equal((await definir(adm, '900001', 'cantina')).status, 409);
+
+  // Revogado na hora.
+  await chamar('/api/admin/papeis/900002', { metodo: 'DELETE', cookie: adm });
+  assert.deepEqual(await acesso(setor), [403, 403]);
+});
+
+test('a lista com nomes e prioridades nao e exposta a estudantes', async () => {
+  const cookie = await logar('2023001');
+  assert.equal((await chamar('/api/reservas/fila?tipo=almoco', { cookie })).status, 404);
+  await reservar(await logar('2023002'));
+  const hoje = await chamar('/api/reservas/hoje', { cookie });
+  assert.equal(hoje.texto.includes('Aluno Dois'), false);
+  assert.equal(hoje.texto.includes('2023002'), false);
+});
+
+test('cabecalhos de seguranca e bloqueio de outros sites', async () => {
+  const pagina = await chamar('/index.html');
+  const csp = pagina.headers.get('content-security-policy');
+  assert.match(csp, /default-src 'self'/);
+  assert.match(csp, /script-src 'self';/);
+  assert.equal(pagina.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(pagina.headers.get('x-powered-by'), null);
+
+  const cookie = await logar('2023001');
+  const r = await chamar('/api/reservas', {
+    metodo: 'POST', cookie, corpo: { tipo_refeicao: 'almoco' },
+    cabecalhos: { Origin: 'https://site-malicioso.example' }
   });
-  assert.equal(add.status, 404);
+  assert.equal(r.status, 403);
+});
+
+test('entradas invalidas recebem 400, nunca erro interno', async () => {
+  const adm = await logar('900001');
+  const aluno = await logar('2023001');
+  assert.equal((await reservar(aluno, 'lanche')).status, 400);
+  for (const q of ['ano=abc', 'data=2026-02-31', 'pagina=0', 'situacao=x', 'busca=a&busca=b']) {
+    assert.equal((await chamar(`/api/admin/reservas?${q}`, { cookie: adm })).status, 400, q);
+  }
+  const busca = await chamar('/api/admin/reservas?busca=' + encodeURIComponent("%' OR 1=1 --"), { cookie: adm });
+  assert.equal(busca.status, 200);
+  assert.equal(busca.json.total, 0);
+  assert.equal((await chamar('/api/reservas/abc', { metodo: 'DELETE', cookie: aluno })).status, 400);
+  const quebrado = await fetch(ctx.base + '/api/reservas', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{'
+  });
+  assert.equal(quebrado.status, 400);
+});
+
+test('OAuth2: state conferido, erro do SUAP reconhecido e login completo', async () => {
+  const inicio = await chamar('/api/auth/suap');
+  assert.equal(inicio.status, 302);
+  const destino = new URL(inicio.headers.get('location'));
+  const state = destino.searchParams.get('state');
+  const cookieState = inicio.headers.getSetCookie()[0].split(';')[0];
+
+  const voltar = (q, cookie = cookieState) => chamar(`/api/auth/suap/callback?${q}`, { cookie });
+
+  const recusado = await voltar(`error=access_denied&state=${state}`);
+  assert.equal(recusado.headers.get('location'), '/index.html?login=suap');
+
+  const falso = await voltar('code=codigo-2023001&state=outro');
+  assert.equal(falso.headers.get('location'), '/index.html?login=state');
+  assert.equal(falso.cookie, undefined);
+
+  const ok = await voltar(`code=codigo-2023001&state=${state}`);
+  assert.equal(ok.headers.get('location'), '/lista.html');
+  assert.equal((await chamar('/api/auth/me', { cookie: ok.cookie })).json.usuario.matricula, '2023001');
+});
+
+test('producao recusa configuracao insegura', () => {
+  const rodar = (extra) => {
+    const env = {
+      PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, NODE_ENV: 'production',
+      JWT_SECRET: '', ADMIN_MATRICULAS: '', VALIDAR_JANELA: '',
+      SUAP_URL: '', SUAP_CLIENT_ID: '', SUAP_CLIENT_SECRET: '', ...extra
+    };
+    try {
+      return execFileSync(process.execPath,
+        ['-e', 'const c = require("./config"); console.log(c.suapOAuthAtivo, c.adminMatriculas.length)'],
+        { cwd: path.join(__dirname, '..'), env, stdio: 'pipe' }).toString().trim();
+    } catch (err) {
+      return `falhou: ${err.stderr}`;
+    }
+  };
+  const ruim = rodar({ VALIDAR_JANELA: 'false' });
+  for (const trecho of ['JWT_SECRET', 'ADMIN_MATRICULAS', 'VALIDAR_JANELA', 'Login não configurado']) {
+    assert.match(ruim, new RegExp(trecho));
+  }
+  const boa = rodar({
+    JWT_SECRET: 'x'.repeat(48), ADMIN_MATRICULAS: '1', SUAP_CLIENT_ID: 'a', SUAP_CLIENT_SECRET: 'b'
+  });
+  assert.equal(boa, 'true 1');
 });

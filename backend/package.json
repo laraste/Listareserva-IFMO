@@ -1,19 +1,30 @@
 {
   "name": "lista-reserva-ifrn",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Sistema de reserva de refeicoes (almoco/jantar) - IFRN Campus Mossoro",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test tests/api.test.js"
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "migrar": "node scripts/migrar.js",
+    "backup": "node scripts/backup.js",
+    "retencao": "node scripts/retencao.js"
   },
   "dependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "boxicons": "^2.1.4",
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "express-rate-limit": "^7.4.1",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.11.0"
+    "mysql2": "^3.11.0",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

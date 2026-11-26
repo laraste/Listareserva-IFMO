@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f7ef">
+  <title>Lista do docente | Reserva IFRN</title>
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
+    </button>
+
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">DOCENTES</span>
+        <h1>Aula no contraturno</h1>
+        <p>Informe quem terá aula com você no contraturno para ter prioridade na refeição.</p>
+      </div>
+      <div class="date-chip"><i class="bx bx-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
+    </header>
+
+    <section class="panel">
+      <h2>Enviar lista</h2>
+      <p>Aulas que já estão no horário do SUAP são reconhecidas automaticamente. Use esta lista para aulas extras,
+        reposições, atendimentos e projetos.</p>
+      <form id="listaForm" class="form-grid">
+        <label class="field full"><span>Disciplina ou motivo</span>
+          <input name="observacao" required minlength="3" maxlength="255" placeholder="Ex.: Reposição de Redes - turma 3M"></label>
+        <label class="field"><span>Refeição</span>
+          <select name="refeicao">
+            <option value="almoco">Almoço</option>
+            <option value="jantar">Jantar</option>
+          </select></label>
+        <div></div>
+        <label class="field"><span>Vale de</span><input type="date" name="data_inicio" required></label>
+        <label class="field"><span>Até</span><input type="date" name="data_fim" required></label>
+        <fieldset class="field full">
+          <legend>Dias da semana com aula</legend>
+          <div class="dias" id="dias"></div>
+        </fieldset>
+        <label class="field full"><span>Matrículas (cole uma por linha ou a tabela copiada do SUAP)</span>
+          <textarea name="texto" rows="6" required placeholder="20231012030001&#10;20231012030002"></textarea></label>
+        <div class="actions full"><button class="button" type="submit">Conferir e enviar</button></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Minhas listas em vigor</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Estudante</th><th>Motivo</th><th>Quando vale</th><th></th></tr></thead>
+          <tbody id="tabelaListas"><tr><td colspan="4" class="empty-cell">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/professor.js"></script>
+</body>
+</html>

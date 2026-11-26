@@ -1,154 +1,75 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cadastro na lista | Reserva IFRN</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="cadastro.css">
+  <meta name="theme-color" content="#f1f7ef">
+  <title>Confirmar inscrição | Reserva IFRN</title>
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a href="lista.html" class="brand">
-      <span class="mascot"></span>
-      <span>Reserva <small>IFRN</small></span>
-    </a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
 
-    <nav class="navigation" aria-label="Navegação principal">
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-home-alt-2"></i><span>Início</span>
-      </a>
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-food-menu"></i>
-        <span>Lista de espera</span>
-      </a>
-      <a href="posicao.html" class="nav-link">
-        <i class="bx bx-list-ol"></i><span>Minha posição</span>
-      </a>
-      <a href="perfil.html" class="nav-link">
-        <i class="bx bx-user"></i><span>Perfil</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="notice">
-        <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
-        <strong>Lista de reserva</strong>
-        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
-      </div>
-
-      <div class="sidebar-user">
-        <span class="avatar">E</span>
-        <div>
-          <strong>Estudante IFRN</strong>
-          <small>Conta institucional</small>
-        </div>
-        <i class="bx bx-chevron-right"></i>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <button class="mobile-menu" id="mobileMenu"
-      type="button" aria-label="Abrir menu" aria-expanded="false">
-      <i class="bx bx-menu"></i>
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
     </button>
 
-    <a href="lista.html" class="back-link">
-      <i class="bx bx-arrow-back"></i>
-      Voltar para a lista de espera
-    </a>
+    <a href="lista.html" class="back-link">← Voltar</a>
 
     <header class="page-header">
-      <span class="eyebrow">NOVA SOLICITAÇÃO</span>
-      <h1>Cadastro na lista de espera</h1>
-      <p>Confira a refeição escolhida e confirme sua inscrição de hoje.</p>
+      <div>
+        <span class="eyebrow">NOVA SOLICITAÇÃO</span>
+        <h1>Confirmar inscrição</h1>
+        <p>Confira a refeição escolhida e confirme sua inscrição de hoje.</p>
+      </div>
     </header>
 
-    <section class="registration-card" id="registrationCard">
-      <div class="meal-summary">
-        <span class="meal-icon" id="mealIcon">
-          <i class="bx bx-sun"></i>
-        </span>
+    <section class="panel panel-narrow" id="registrationCard">
+      <div class="meal-title">
+        <span class="meal-icon" id="mealIcon"></span>
         <div>
-          <span class="summary-label">REFEIÇÃO SELECIONADA</span>
-          <h2 id="mealName">Almoço</h2>
-          <p id="mealTime">12h às 12h20</p>
+          <h2 id="mealName">Refeição</h2>
+          <p class="muted" id="mealTime">Carregando…</p>
         </div>
-        <span class="period-badge" id="periodBadge">PERÍODO 1</span>
       </div>
 
-      <div class="divider"></div>
-
       <form id="registrationForm">
-        <fieldset class="priority-field">
-          <legend>Sua condição de prioridade</legend>
-          <p class="field-description">
-            A prioridade é conferida automaticamente pelo setor de reservas
-            (auxílio estudantil cadastrado para este ano). Você não precisa informar nada.
-          </p>
-
-          <div class="option-card" id="priorityCard">
-            <span class="option-content">
-              <strong id="priorityTitle">Verificando…</strong>
-              <small id="priorityText"></small>
-            </span>
-            <i class="bx bx-shield-quarter option-icon" id="priorityIcon"></i>
+        <fieldset>
+          <legend>Sua prioridade nesta refeição</legend>
+          <div class="banner">
+            <i class="bx bx-shield-quarter" aria-hidden="true"></i>
+            <p><strong id="priorityTitle">Verificando…</strong><br><span id="priorityText"></span></p>
           </div>
         </fieldset>
 
         <div class="form-error" id="formError" role="alert" hidden></div>
 
-        <button type="submit" class="submit-button">
-          Confirmar inscrição <i class="bx bx-right-arrow-alt"></i>
-        </button>
-
-        <p class="form-footnote">
-          Sua inscrição fica registrada em seu nome (matrícula) e vale apenas para hoje.
-        </p>
+        <button type="submit" class="button block" disabled>Confirmar inscrição</button>
+        <p class="muted">Sua inscrição fica registrada na sua matrícula e vale apenas para hoje.</p>
       </form>
     </section>
 
-    <section class="success-card" id="successCard" role="status" hidden>
-      <div class="success-icon">
-        <i class="bx bx-check"></i>
-      </div>
-
+    <section class="panel panel-narrow center" id="successCard" role="status" hidden>
       <span class="eyebrow">INSCRIÇÃO REGISTRADA</span>
       <h2>Pronto! Você está na lista.</h2>
-      <p>
-        Sua inscrição para o <strong id="successMeal">almoço</strong> de hoje foi registrada.
-        Acompanhe sua posição na página “Minha posição”.
-      </p>
-
-      <div class="success-summary">
-        <span>Refeição</span>
-        <strong id="successMealSummary">Almoço</strong>
-        <span>Prioridade</span>
-        <strong id="successPriority">—</strong>
-        <span>Sua posição</span>
-        <strong id="successPosition">—</strong>
-      </div>
-
-      <a href="posicao.html" class="submit-button">
-        Ir para minha posição <i class="bx bx-right-arrow-alt"></i>
-      </a>
-
-      <a href="lista.html" class="secondary-link">
-        Voltar para a lista de espera
-      </a>
+      <dl class="facts">
+        <div><dt>Refeição</dt><dd id="successMeal">—</dd></div>
+        <div><dt>Prioridade</dt><dd id="successPriority">—</dd></div>
+        <div><dt>Posição</dt><dd id="successPosition">—</dd></div>
+      </dl>
+      <p class="muted" id="successNote"></p>
+      <a href="posicao.html" class="button block">Ver minha posição</a>
     </section>
 
-    <footer class="page-footer">
-      Reserva IFRN <span>•</span> Lista de espera do campus
-    </footer>
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
   </main>
-
   <script src="js/common.js"></script>
   <script src="js/cadastro.js"></script>
 </body>

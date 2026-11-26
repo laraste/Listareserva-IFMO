@@ -1,204 +1,122 @@
+// Rotas do estudante. Cada um so enxerga as proprias reservas.
 const express = require('express');
+const QRCode = require('qrcode');
 const pool = require('../db');
-const config = require('../config');
 const { exigirLogin } = require('../middleware/auth');
-const { TIPOS, hoje, estadoJanela, anoValido } = require('../lib/datas');
-const fila = require('../services/fila');
+const { limitarEscrita } = require('../middleware/seguranca');
+const { TIPOS, hoje } = require('../lib/datas');
+const { ErroApp, rota } = require('../lib/erros');
+const v = require('../lib/validacao');
+const { gerarCodigo } = require('../lib/codigo');
+const dias = require('../services/dias');
+const reservas = require('../services/reservas');
+const { obterRegras, suspensao } = require('../services/regras');
+const { prioridadeDe } = require('../services/prioridades');
+const { motivoSemReserva } = require('../services/usuarios');
 
 const router = express.Router();
-router.use(exigirLogin);
+router.use(exigirLogin, limitarEscrita);
 
-function podeReservar(usuario) {
-  // Servidores usam o sistema so como administradores/consulta.
-  return !/servidor|professor|t[eé]cnico/i.test(usuario.tipo_usuario || '');
+// O que o aluno pode saber da propria reserva.
+function publica(r) {
+  return r && {
+    id: r.id,
+    data: r.data_reserva,
+    tipo: r.tipo_refeicao,
+    status: r.status,
+    situacao: r.situacao,
+    posicao: r.posicao,
+    provisoria: r.provisoria,
+    prioridade: r.prioridade,
+    categoria: r.categoria,
+    presenca: r.presenca
+  };
 }
 
-// GET /api/reservas/hoje -> situacao das duas refeicoes de hoje para o usuario
-router.get('/hoje', async (req, res) => {
-  try {
-    const data = hoje();
-    const [resumo, minhas, prioridade] = await Promise.all([
-      fila.resumoDia(data),
-      fila.consultar({ data, usuarioId: req.usuario.id }),
-      fila.temPrioridade(req.usuario.matricula, data)
-    ]);
+// GET /api/reservas/hoje -> situacao das duas refeicoes de hoje
+router.get('/hoje', rota(async (req, res) => {
+  await dias.fecharPendentes();
+  const data = hoje();
+  const [doDia, minhas, totais, prioridades, doSuap, bloqueio, regras] = await Promise.all([
+    dias.obterDoisDoDia(data),
+    reservas.consultar({ data, usuarioId: req.usuario.id }),
+    pool.query(
+      `SELECT tipo_refeicao AS tipo, COUNT(*) AS n FROM reservas
+        WHERE data_reserva = ? AND status = 'ativa' GROUP BY tipo_refeicao`, [data]
+    ).then(([r]) => Object.fromEntries(r.map(x => [x.tipo, Number(x.n)]))),
+    Promise.all(TIPOS.map(t => prioridadeDe(req.usuario.matricula, data, t))),
+    pool.query(
+      `SELECT refeicao, dias_semana FROM prioridades
+        WHERE matricula = ? AND origem = 'suap' AND ativo = 1 AND ? BETWEEN data_inicio AND data_fim`,
+      [req.usuario.matricula, data]
+    ).then(([r]) => r),
+    suspensao(req.usuario.id),
+    obterRegras()
+  ]);
 
-    const refeicoes = TIPOS.map(tipo => {
+  const motivo = motivoSemReserva(req.usuario);
+  res.json({
+    data,
+    // Dias (0 = domingo) em que o horario do SUAP indica aula nos dois turnos.
+    contraturno_suap: regras.contraturno_automatico ? Object.fromEntries(TIPOS.map(t =>
+      [t, (doSuap.find(p => p.refeicao === t)?.dias_semana || '').split(',').filter(Boolean).map(Number)])) : null,
+    pode_reservar: !motivo && !bloqueio,
+    motivo_bloqueio: motivo,
+    suspensao: bloqueio,
+    refeicoes: TIPOS.map((tipo, i) => {
+      const dia = doDia[tipo];
       const minha = minhas.find(r => r.tipo_refeicao === tipo) || null;
-      const r = resumo[tipo];
       return {
         tipo,
-        janela: estadoJanela(tipo),
-        vagas: r.vagas,
-        inscritos: r.inscritos,
-        minha_reserva: minha && {
-          id: minha.id,
-          status: minha.status,
-          situacao: minha.situacao,
-          posicao: minha.posicao,
-          prioridade: minha.prioridade
-        }
+        // Categoria que da prioridade nesta refeicao hoje, ou null.
+        prioridade: prioridades[i].categoria,
+        com_refeicao: dia.com_refeicao,
+        observacao: dia.observacao,
+        janela: dia.janela,
+        vagas: dia.vagas,
+        inscritos: totais[tipo] || 0,
+        lista_fechada: dia.fechada,
+        prazo_cancelamento: regras.prazo_cancelamento[tipo],
+        minha_reserva: minha && { ...publica(minha), pode_cancelar: reservas.podeCancelar(minha, dia, regras) }
       };
-    });
+    })
+  });
+}));
 
-    res.json({
-      data,
-      prioridade,
-      pode_reservar: podeReservar(req.usuario),
-      validar_janela: config.validarJanela,
-      refeicoes
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao consultar as refeicoes de hoje.' });
-  }
-});
+// GET /api/reservas/minhas?ano=2026&tipo=almoco&pagina=1 -> historico
+const filtroHistorico = v.z.object({ ano: v.opcional(v.ano), tipo: v.opcional(v.tipo), pagina: v.pagina });
 
-// GET /api/reservas/minhas?ano=2026&tipo=almoco -> historico do usuario
-router.get('/minhas', async (req, res) => {
-  try {
-    const ano = req.query.ano ? anoValido(req.query.ano) : null;
-    if (req.query.ano && !ano) return res.status(400).json({ error: 'Ano invalido.' });
-    const tipo = TIPOS.includes(req.query.tipo) ? req.query.tipo : null;
-
-    const reservas = await fila.consultar({ usuarioId: req.usuario.id, ano, tipo, limite: 500 });
-
-    const [anos] = await pool.query(
-      `SELECT DISTINCT YEAR(data_reserva) AS ano FROM reservas
-        WHERE usuario_id = ? ORDER BY ano DESC`,
-      [req.usuario.id]
-    );
-    res.json({ reservas, anos: anos.map(a => a.ano) });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao buscar o historico.' });
-  }
-});
-
-// GET /api/reservas/fila?tipo=almoco|jantar -> lista do dia com as posicoes
-// Visivel para qualquer estudante logado (e a fila que aparece em
-// "Minha posicao"). Nao devolve matricula nem dados de contato.
-router.get('/fila', async (req, res) => {
-  const tipo = TIPOS.includes(req.query.tipo) ? req.query.tipo : 'almoco';
-  try {
-    const data = hoje();
-    const [lista, vagas] = await Promise.all([
-      fila.consultar({ data, tipo }),
-      fila.vagasDoDia(data)
-    ]);
-
-    const ativas = lista.filter(r => r.status === 'ativa');
-    res.json({
-      data,
-      tipo,
-      vagas: vagas[tipo]?.vagas || 0,
-      inscritos: ativas.length,
-      reservas: ativas.map(r => ({
-        posicao: r.posicao,
-        nome: r.nome,
-        prioridade: r.prioridade,
-        situacao: r.situacao,
-        sou_eu: r.usuario_id === req.usuario.id
-      }))
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao buscar a lista de posicoes.' });
-  }
-});
+router.get('/minhas', rota(async (req, res) => {
+  const { ano, tipo, pagina } = v.validar(filtroHistorico, req.query);
+  await dias.fecharPendentes();
+  const resultado = await reservas.paginar({ usuarioId: req.usuario.id, ano, tipo }, pagina, 30);
+  const [anos] = await pool.query(
+    'SELECT DISTINCT YEAR(data_reserva) AS ano FROM reservas WHERE usuario_id = ? ORDER BY ano DESC',
+    [req.usuario.id]
+  );
+  res.json({ ...resultado, reservas: resultado.reservas.map(publica), anos: anos.map(a => a.ano) });
+}));
 
 // POST /api/reservas  { tipo_refeicao } -> reserva para HOJE
 // O usuario vem da sessao; a prioridade e decidida pelo servidor (auxilio).
-router.post('/', async (req, res) => {
-  const tipo = req.body?.tipo_refeicao;
-  if (!TIPOS.includes(tipo)) {
-    return res.status(400).json({ error: 'Refeicao invalida (almoco ou jantar).' });
-  }
-  if (!podeReservar(req.usuario)) {
-    return res.status(403).json({ error: 'Apenas estudantes podem reservar refeicoes.' });
-  }
+router.post('/', rota(async (req, res) => {
+  const { tipo_refeicao: tipo } = v.validar(v.z.object({ tipo_refeicao: v.tipo }), req.body);
+  res.status(201).json({ reserva: publica(await reservas.criar(req.usuario, tipo)) });
+}));
 
-  const janela = estadoJanela(tipo);
-  if (!janela.aberta) {
-    const msg = janela.estado === 'antes'
-      ? `As inscricoes do ${tipo === 'almoco' ? 'almoco' : 'jantar'} abrem as ${janela.inicio}.`
-      : `As inscricoes do ${tipo === 'almoco' ? 'almoco' : 'jantar'} encerraram as ${janela.fim}.`;
-    return res.status(403).json({ error: msg });
-  }
+// GET /api/reservas/:id/qr -> QR para confirmar presenca na cantina
+router.get('/:id/qr', rota(async (req, res) => {
+  const id = v.validar(v.id, req.params.id);
+  const [r] = await reservas.consultar({ id, usuarioId: req.usuario.id, data: hoje() });
+  if (!r || r.status !== 'ativa') throw new ErroApp(404, 'Reserva não encontrada.');
+  const svg = await QRCode.toString(gerarCodigo(id), { type: 'svg', margin: 2, errorCorrectionLevel: 'M' });
+  res.set('Cache-Control', 'no-store').type('image/svg+xml').send(svg);
+}));
 
-  const data = hoje();
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-
-    const prioridade = await fila.temPrioridade(req.usuario.matricula, data, conn) ? 1 : 0;
-
-    const [existente] = await conn.query(
-      `SELECT id, status FROM reservas
-        WHERE usuario_id = ? AND tipo_refeicao = ? AND data_reserva = ? FOR UPDATE`,
-      [req.usuario.id, tipo, data]
-    );
-
-    let id;
-    if (existente.length > 0) {
-      if (existente[0].status === 'ativa') {
-        await conn.rollback();
-        return res.status(409).json({ error: 'Voce ja possui reserva para esta refeicao hoje.' });
-      }
-      // Reserva cancelada antes: reativa, mas entra no fim da fila.
-      id = existente[0].id;
-      await conn.query(
-        `UPDATE reservas
-            SET status = 'ativa', prioridade = ?, criada_em = NOW(3),
-                cancelada_em = NULL, cancelada_por = NULL
-          WHERE id = ?`,
-        [prioridade, id]
-      );
-    } else {
-      const [r] = await conn.query(
-        `INSERT INTO reservas (usuario_id, tipo_refeicao, data_reserva, prioridade)
-         VALUES (?, ?, ?, ?)`,
-        [req.usuario.id, tipo, data, prioridade]
-      );
-      id = r.insertId;
-    }
-
-    await conn.commit();
-
-    const [reserva] = await fila.consultar({ data, tipo, usuarioId: req.usuario.id });
-    res.status(201).json({ reserva });
-  } catch (err) {
-    await conn.rollback();
-    if (err.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ error: 'Voce ja possui reserva para esta refeicao hoje.' });
-    }
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao registrar a reserva.' });
-  } finally {
-    conn.release();
-  }
-});
-
-// DELETE /api/reservas/:id -> o proprio usuario cancela (so reservas de hoje)
-router.delete('/:id', async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(400).json({ error: 'Reserva invalida.' });
-
-  try {
-    const [r] = await pool.query(
-      `UPDATE reservas
-          SET status = 'cancelada', cancelada_em = NOW(), cancelada_por = ?
-        WHERE id = ? AND usuario_id = ? AND status = 'ativa' AND data_reserva = ?`,
-      [req.usuario.matricula, id, req.usuario.id, hoje()]
-    );
-    if (r.affectedRows === 0) {
-      return res.status(404).json({ error: 'Reserva nao encontrada ou ja cancelada.' });
-    }
-    res.json({ message: 'Reserva cancelada.' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao cancelar a reserva.' });
-  }
-});
+// DELETE /api/reservas/:id -> o proprio aluno cancela (hoje, dentro do prazo)
+router.delete('/:id', rota(async (req, res) => {
+  await reservas.cancelarPeloAluno(req.usuario, v.validar(v.id, req.params.id));
+  res.json({ message: 'Reserva cancelada.' });
+}));
 
 module.exports = router;

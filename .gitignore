@@ -17,3 +17,6 @@ Thumbs.db
 # Editores
 .vscode/
 .idea/
+
+# Copias do banco (tem dados pessoais)
+backups/

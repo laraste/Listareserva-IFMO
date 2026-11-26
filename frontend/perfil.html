@@ -1,153 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f7ef">
   <title>Perfil | Reserva IFRN</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="perfil.css">
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a href="lista.html" class="brand">
-      <span class="mascot"></span>
-      <span>Reserva <small>IFRN</small></span>
-    </a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
 
-    <nav class="navigation">
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-home-alt-2"></i> Início
-      </a>
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-food-menu"></i> Lista de espera
-      </a>
-      <a href="posicao.html" class="nav-link">
-        <i class="bx bx-list-ol"></i> Minha posição
-      </a>
-      <a href="perfil.html" class="nav-link active">
-        <i class="bx bx-user"></i> Perfil
-      </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="notice">
-        <span class="notice-icon">
-          <i class="bx bx-info-circle"></i>
-        </span>
-        <strong>Lista de reserva</strong>
-        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
-      </div>
-
-      <div class="sidebar-user">
-        <span class="avatar avatar-small">E</span>
-        <div>
-          <strong>Estudante IFRN</strong>
-          <small>Conta institucional</small>
-        </div>
-        <i class="bx bx-chevron-right"></i>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <button class="mobile-menu" id="mobileMenu"
-      aria-label="Abrir menu" aria-expanded="false">
-      <i class="bx bx-menu"></i>
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
     </button>
 
     <header class="page-header">
-      <h1>Perfil</h1>
-      <p>Dados da sua conta do SUAP e histórico de reservas.</p>
+      <div>
+        <span class="eyebrow">SUA CONTA</span>
+        <h1>Perfil</h1>
+        <p>Dados da sua conta do SUAP e histórico de reservas.</p>
+      </div>
     </header>
 
-    <div class="profile-grid">
-      <section class="card student-card">
-        <div class="student-header">
-          <div class="avatar avatar-large" id="perfilAvatar">E</div>
+    <div id="avisos"></div>
 
-          <div class="student-heading">
-            <h2 id="perfilNome">Carregando…</h2>
-            <p id="perfilMatricula"></p>
-          </div>
-
-          <span class="institution-badge">
-            <i class="bx bx-shield-quarter"></i>
-            Dados do SUAP
-          </span>
-        </div>
-
-        <div class="details-grid">
-          <div class="detail-item">
-            <span>Nome</span>
-            <strong id="dNome">—</strong>
-          </div>
-
-          <div class="detail-item">
-            <span>Matrícula</span>
-            <strong id="dMatricula">—</strong>
-          </div>
-
-          <div class="detail-item">
-            <span>Campus</span>
-            <strong id="dCampus">—</strong>
-          </div>
-
-          <div class="detail-item">
-            <span>Curso</span>
-            <strong id="dCurso">—</strong>
-          </div>
-        </div>
-      </section>
-
-      <div class="side-stack">
-      <section class="card session-card" id="cardPrioridade">
-        <span class="session-icon"><i class="bx bx-shield-quarter"></i></span>
-        <h2>Prioridade</h2>
-        <p id="prioridadeTexto">Verificando…</p>
-      </section>
-
-      <section class="card session-card">
-        <span class="session-icon">
-          <i class="bx bx-log-out"></i>
-        </span>
-
-        <h2>Sessão</h2>
-        <p>Encerre o acesso neste dispositivo.</p>
-
-        <button class="logout-button" id="logoutButton">
-          <i class="bx bx-log-out"></i>
-          Sair da conta
-        </button>
-      </section>
+    <section class="panel">
+      <div class="meal-title" id="perfilTopo"><h2 id="perfilNome">Carregando…</h2></div>
+      <p></p>
+      <dl class="facts">
+        <div><dt>Matrícula</dt><dd id="dMatricula">—</dd></div>
+        <div><dt>Campus</dt><dd id="dCampus">—</dd></div>
+        <div><dt>Curso</dt><dd id="dCurso">—</dd></div>
+        <div><dt>Vínculo no SUAP</dt><dd id="dVinculo">—</dd></div>
+        <div><dt>Prioridade no almoço (hoje)</dt><dd id="dPrioridadeAlmoco">—</dd></div>
+      <div><dt>Prioridade no jantar (hoje)</dt><dd id="dPrioridadeJantar">—</dd></div>
+      </dl>
+      <p class="muted" id="contraturno"></p>
+      <div class="actions">
+        <button class="button danger" id="logoutButton" type="button"><i class="bx bx-log-out" aria-hidden="true"></i> Sair da conta</button>
+        <span class="muted">Encerra o acesso em todos os seus aparelhos.</span>
       </div>
+    </section>
 
-      <section class="card history-card">
-        <div class="history-head">
-          <h2>Histórico de reservas</h2>
-          <div class="history-filters">
-            <select id="filtroAno" aria-label="Filtrar por ano"></select>
-            <select id="filtroTipo" aria-label="Filtrar por refeição">
-              <option value="">Almoço e jantar</option>
-              <option value="almoco">Almoço</option>
-              <option value="jantar">Jantar</option>
-            </select>
-          </div>
-        </div>
-        <div class="history-table-wrap">
-          <table class="history-table">
-            <thead><tr><th>Data</th><th>Refeição</th><th>Posição</th><th>Situação</th></tr></thead>
-            <tbody id="historico"><tr><td colspan="4">Carregando…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+    <section class="panel">
+      <h2>Histórico de reservas</h2>
+      <div class="form-row">
+        <select id="filtroAno" aria-label="Filtrar por ano"><option value="">Todos os anos</option></select>
+        <select id="filtroTipo" aria-label="Filtrar por refeição">
+          <option value="">Almoço e jantar</option><option value="almoco">Almoço</option><option value="jantar">Jantar</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Refeição</th><th>Posição</th><th>Situação</th></tr></thead>
+          <tbody id="historico"><tr><td colspan="4" class="empty-cell">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pager" id="paginas"></div>
+    </section>
+
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
   </main>
-
   <script src="js/common.js"></script>
   <script src="js/perfil.js"></script>
 </body>

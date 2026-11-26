@@ -1,93 +1,92 @@
 (async function () {
-  const { api, esc, toast, iniciarPagina } = Reserva;
-  const usuario = await iniciarPagina();
+  const {
+    api, esc, etiqueta, toast, perguntar, iniciarPagina, horaBonita,
+    NOMES_REFEICAO, ICONES_REFEICAO, SITUACOES, CATEGORIAS
+  } = Reserva;
+  await iniciarPagina();
 
   const vazio = document.getElementById('emptyState');
-  const comReserva = document.getElementById('reservationState');
   const cards = document.getElementById('cards');
+  let anterior = null;
 
-  const HORARIOS = {
-    almoco: { nome: 'Almoço', periodo: 'PERÍODO 1' },
-    jantar: { nome: 'Jantar', periodo: 'PERÍODO 2' }
-  };
+  function explicacao(ref, m) {
+    if (m.presenca === 'presente') return 'Presença registrada. Bom apetite!';
+    if (m.presenca === 'falta') return 'Foi registrada uma falta. Se houve engano, procure o setor de reservas.';
+    if (m.provisoria) {
+      return `Posição provisória: o resultado sai quando as inscrições encerrarem, às ${horaBonita(ref.janela.fim)}.`;
+    }
+    return m.situacao === 'confirmada'
+      ? 'Lista fechada: sua refeição está confirmada.'
+      : 'Lista fechada: se alguém confirmado cancelar, a vaga passa para o próximo da espera.';
+  }
 
-  function cardHtml(ref, dados) {
+  function cartao(ref) {
     const m = ref.minha_reserva;
-    const h = HORARIOS[ref.tipo];
-    const j = ref.janela;
-    const confirmada = m.situacao === 'confirmada';
-    const situacao = confirmada
-      ? `Confirmada — você está dentro das ${ref.vagas} vagas`
-      : `Em espera — ${m.posicao - ref.vagas}º fora das ${ref.vagas} vagas`;
-
+    const mostrarQr = m.situacao === 'confirmada' && !m.presenca;
     return `
-      <article class="position-card" data-id="${m.id}">
-        <div class="position-top">
-          <div>
-            <span class="eyebrow">SUA REFEIÇÃO</span>
-            <h2>${h.nome}</h2>
-            <p>Inscrições de ${esc(j.inicio.replace(':', 'h'))} às ${esc(j.fim.replace(':', 'h'))}</p>
+      <article class="panel meal-card">
+        <div class="meal-top">
+          <div class="meal-title">
+            <span class="meal-icon ${ref.tipo}"><i class="bx ${ICONES_REFEICAO[ref.tipo]}" aria-hidden="true"></i></span>
+            <h2>${NOMES_REFEICAO[ref.tipo]}</h2>
           </div>
-          <span class="period-badge">${h.periodo}</span>
+          ${etiqueta(m.provisoria ? 'provisoria' : m.situacao,
+            m.provisoria ? 'Provisória' : SITUACOES[m.situacao])}
         </div>
 
         <div class="position-number">
           <span>Sua posição na lista</span>
           <strong>${m.posicao}º</strong>
-          <span>${esc(situacao)}</span>
+          <span>${ref.vagas} vagas · ${m.situacao === 'confirmada' ? 'dentro das vagas' : 'em espera'}</span>
         </div>
 
-        <div class="student-details">
-          <div class="student-avatar">${esc(usuario.nome.charAt(0).toUpperCase())}</div>
-          <div>
-            <span class="detail-label">Estudante</span>
-            <strong>${esc(usuario.nome)}</strong>
-          </div>
-        </div>
+        <p>${esc(explicacao(ref, m))}</p>
+        <p class="muted">${m.prioridade ? `Com prioridade: ${esc(CATEGORIAS[m.categoria] || 'sim')}.` : 'Lista geral (sem prioridade).'}</p>
 
-        <div class="priority-details">
-          <i class="bx bx-shield-quarter"></i>
-          <div>
-            <strong>Condição de prioridade</strong>
-            <p>${m.prioridade ? 'Com prioridade (auxílio estudantil)' : 'Sem prioridade (lista geral)'}</p>
-          </div>
-        </div>
+        ${mostrarQr ? `
+        <div class="qr-box">
+          <img src="/api/reservas/${m.id}/qr" alt="Código QR desta reserva" width="190" height="190">
+          <span class="muted">Mostre na cantina${m.provisoria ? ' depois que a lista fechar' : ''}.</span>
+        </div>` : ''}
 
-        <div class="position-actions">
-          <button type="button" class="secondary-button" data-acao="atualizar">
-            <i class="bx bx-refresh"></i> Atualizar
-          </button>
-          <button type="button" class="cancel-button" data-acao="cancelar">
-            <i class="bx bx-x-circle"></i> Cancelar inscrição
-          </button>
-        </div>
+        ${m.pode_cancelar ? `
+        <button type="button" class="button danger" data-cancelar="${m.id}" data-refeicao="${ref.tipo}">
+          <i class="bx bx-x-circle" aria-hidden="true"></i> Cancelar inscrição
+        </button>
+        <p class="muted">Cancelamento permitido ${ref.janela.aberta ? 'durante as inscrições e ' : ''}até ${horaBonita(ref.prazo_cancelamento)}.</p>`
+        : (!m.presenca ? `<p class="muted">O prazo para cancelar terminou às ${horaBonita(ref.prazo_cancelamento)}.</p>` : '')}
       </article>`;
   }
 
   async function carregar() {
     const dados = await api('/api/reservas/hoje');
     const ativas = dados.refeicoes.filter(r => r.minha_reserva && r.minha_reserva.status === 'ativa');
+    const html = ativas.map(cartao).join('');
     vazio.hidden = ativas.length > 0;
-    comReserva.hidden = ativas.length === 0;
-    cards.innerHTML = ativas.map(r => cardHtml(r, dados)).join('');
+    cards.hidden = ativas.length === 0;
+    if (html !== anterior) {
+      anterior = html;
+      cards.innerHTML = html;
+    }
   }
 
   cards.addEventListener('click', async (e) => {
-    const botao = e.target.closest('button[data-acao]');
+    const botao = e.target.closest('[data-cancelar]');
     if (!botao) return;
-    const id = botao.closest('.position-card').dataset.id;
-
+    const ok = await perguntar({
+      titulo: 'Cancelar esta inscrição?',
+      texto: 'Se você se inscrever de novo, entra no fim da fila. Depois que as inscrições encerram não é possível voltar.',
+      confirmar: 'Cancelar inscrição',
+      perigo: true
+    });
+    if (!ok) return;
     try {
-      if (botao.dataset.acao === 'cancelar') {
-        if (!confirm('Cancelar esta inscrição? Se quiser voltar, você entra no fim da fila.')) return;
-        await api(`/api/reservas/${id}`, { method: 'DELETE' });
-        toast('Inscrição cancelada.');
-      }
-      await carregar();
-      if (botao.dataset.acao === 'atualizar') toast('Posição atualizada.');
+      await api(`/api/reservas/${botao.dataset.cancelar}`, { method: 'DELETE' });
+      toast('Inscrição cancelada.');
     } catch (err) {
       toast(err.message, 'erro');
     }
+    await carregar().catch(() => {});
   });
 
   try {
@@ -95,5 +94,6 @@
   } catch (err) {
     toast(err.message, 'erro');
   }
-  setInterval(() => carregar().catch(() => {}), 30000);
+  setInterval(() => { if (!document.hidden) carregar().catch(() => {}); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar().catch(() => {}); });
 })().catch(() => {});

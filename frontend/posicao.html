@@ -1,191 +1,45 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lista de espera | Reserva IFRN</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="posicao.css">
+  <meta name="theme-color" content="#f1f7ef">
+  <title>Minha posição | Reserva IFRN</title>
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a href="lista.html" class="brand">
-      <img src="img/Caracol Mascote com Tigela Branca.png" alt="" class="brand-mascot">
-      <span>Reserva <small>IFRN</small></span>
-    </a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
 
-    <nav class="navigation" aria-label="Navegação principal">
-      <a href="lista.html" class="nav-link">
-        <i class="bx bx-home-alt-2"></i>
-        <span>Início</span>
-      </a>
-
-      <a href="lista.html" class="nav-link">
-          <i class="bx bx-food-menu"></i>
-          <span>Lista de espera</span>
-      </a>
-
-      <a href="posicao.html" class="nav-link active" aria-current="page">
-          <i class="bx bx-list-ol"></i>
-          <span>Minha posição</span>
-      </a>
-
-      <a href="perfil.html" class="nav-link">
-        <i class="bx bx-user"></i>
-        <span>Perfil</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="notice">
-        <span class="notice-icon">
-          <i class="bx bx-info-circle"></i>
-        </span>
-        <strong>Lista de reserva</strong>
-        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
-      </div>
-
-      <div class="sidebar-user">
-        <span class="avatar">E</span>
-        <div>
-          <strong>Estudante IFRN</strong>
-          <small>Conta institucional</small>
-        </div>
-        <i class="bx bx-chevron-right"></i>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <button
-      class="mobile-menu"
-      id="mobileMenu"
-      type="button"
-      aria-label="Abrir menu"
-      aria-expanded="false"
-    >
-      <i class="bx bx-menu"></i>
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
     </button>
-  
+
     <header class="page-header">
       <div>
-        <span class="eyebrow">ACOMPANHAMENTO DE REFEIÇÕES</span>
+        <span class="eyebrow">ACOMPANHAMENTO</span>
         <h1>Minha posição</h1>
-        <p>Acompanhe suas inscrições de hoje.</p>
+        <p>Suas inscrições de hoje. A página se atualiza sozinha.</p>
       </div>
-  
-      <div class="date-chip">
-        <i class="bx bx-calendar"></i>
-        <span id="currentDate"></span>
-      </div>
+      <div class="date-chip"><i class="bx bx-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
     </header>
-  
-    <!-- Estado sem solicitação -->
-    <section id="emptyState" hidden>
-      <div class="empty-card">
-        <span class="empty-icon">
-          <i class="bx bx-food-menu"></i>
-        </span>
-  
-        <h2>Nenhuma inscrição hoje</h2>
-        <p>
-          Você ainda não se inscreveu em nenhuma refeição hoje.
-          Escolha almoço ou jantar para entrar na lista.
-        </p>
-  
-        <a href="lista.html" class="meal-button">
-          Reservar minha refeição
-          <i class="bx bx-right-arrow-alt"></i>
-        </a>
-      </div>
-  
-      <section class="meal-section">
-        <div class="section-heading">
-          <h2>Escolha sua refeição</h2>
-          <p>Confira os horários de inscrição.</p>
-        </div>
-  
-        <div class="meal-grid">
-          <article class="meal-card">
-            <div class="meal-card-top">
-              <span class="meal-icon lunch-icon">
-                <i class="bx bx-sun"></i>
-              </span>
-              <span class="period-badge">PERÍODO 1</span>
-            </div>
-  
-            <h3>Almoço</h3>
-            <p class="meal-description">
-              Lista de espera para a refeição do almoço.
-            </p>
-  
-            <div class="schedule-box">
-              <span class="schedule-label">Horário de inscrição</span>
-              <strong><i class="bx bx-time-five"></i> 12h às 12h20</strong>
-              <p>Inscrições disponíveis por 20 minutos.</p>
-            </div>
-  
-            <a href="cadastro.html?refeicao=almoco" class="meal-button">
-              Reservar almoço
-              <i class="bx bx-right-arrow-alt"></i>
-            </a>
-          </article>
-  
-          <article class="meal-card">
-            <div class="meal-card-top">
-              <span class="meal-icon dinner-icon">
-                <i class="bx bx-moon"></i>
-              </span>
-              <span class="period-badge">PERÍODO 2</span>
-            </div>
-  
-            <h3>Jantar</h3>
-            <p class="meal-description">
-              Lista de espera para a refeição do jantar.
-            </p>
-  
-            <div class="schedule-box">
-              <span class="schedule-label">Horário de inscrição</span>
-              <strong><i class="bx bx-time-five"></i> 18h às 18h20</strong>
-              <p>Inscrições disponíveis por 20 minutos.</p>
-            </div>
-  
-            <a href="cadastro.html?refeicao=jantar" class="meal-button">
-              Reservar jantar
-              <i class="bx bx-right-arrow-alt"></i>
-            </a>
-          </article>
-        </div>
-      </section>
+
+    <section class="panel panel-narrow center" id="emptyState" hidden>
+      <h2>Nenhuma inscrição hoje</h2>
+      <p>Você ainda não se inscreveu em nenhuma refeição hoje.</p>
+      <a href="lista.html" class="button">Reservar minha refeição</a>
     </section>
-  
-    <!-- Estado com solicitação -->
-    <section id="reservationState" hidden>
-      <section class="info-card">
-        <span class="info-icon">
-          <i class="bx bx-check-circle"></i>
-        </span>
-        <div>
-          <h3>Inscrição encontrada</h3>
-          <p>
-            A posição considera prioridade (auxílio) e a ordem de inscrição, e é atualizada quando alguém cancela.
-          </p>
-        </div>
-      </section>
-  
-      <div id="cards"></div>
-    </section>
-  
-    <footer class="page-footer">
-      Reserva IFRN <span>•</span> Lista de espera do campus
-    </footer>
+
+    <div class="grid grid-2" id="cards" aria-live="polite"></div>
+
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
   </main>
-  
   <script src="js/common.js"></script>
   <script src="js/posicao.js"></script>
 </body>

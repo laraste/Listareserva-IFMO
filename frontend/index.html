@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -8,15 +7,12 @@
 
   <title>Reserva IFRN | Sua refeição, sem complicação</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  >
-
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/500.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 
 <body>
@@ -31,7 +27,7 @@
       <a class="brand" href="#" aria-label="Reserva IFRN">
         <span class="brand-icon">
           <img
-            src="img/Caracol Mascote com Tigela Branca.png"
+            src="img/mascote-pequeno.webp"
             alt=""
           >
         </span>
@@ -60,7 +56,7 @@
         <div class="mascot-wrap">
           <img
             class="mascot"
-            src="img/Caracol Mascote com Tigela Branca.png"
+            src="img/mascote.webp"
             alt="Caramujo mascote do Reserva IFRN segurando um prato"
           >
 
@@ -82,47 +78,29 @@
         <span class="eyebrow">ACESSO ESTUDANTIL</span>
 
         <h2 id="login-title">
-          Entre na lista de<br class="desktop-break">
-          espera.
+          Entre para fazer<br class="desktop-break">
+          sua reserva.
         </h2>
 
         <p class="login-description">
-          Acesse com sua conta institucional do IFRN para
-          solicitar sua inclusão e acompanhar sua posição
-          na lista de espera.
+          Entre com a sua conta institucional do IFRN para reservar sua
+          refeição e acompanhar sua posição na lista.
         </p>
 
         <p class="login-error" id="loginError" role="alert" hidden></p>
 
-        <button class="submit-button suap-button" id="suapButton" type="button" hidden>
+        <button class="submit-button suap-button" id="suapButton" type="button">
           Entrar com o SUAP
           <span aria-hidden="true">→</span>
         </button>
 
-        <p class="login-hint" id="suapHint" hidden>
-          Você será levado para o suap.ifrn.edu.br para fazer login com a sua conta do IFRN.
+        <p class="login-hint">
+          Você será levado ao <strong>suap.ifrn.edu.br</strong> para digitar sua matrícula e senha lá.
         </p>
 
-        <form id="loginForm" class="login-form" novalidate hidden>
-          <label for="matricula">Matrícula</label>
-          <input id="matricula" name="matricula" type="text" inputmode="numeric"
-                 autocomplete="username" placeholder="Sua matrícula do SUAP" required>
-
-          <label for="senha">Senha do SUAP</label>
-          <div class="password-wrap">
-            <input id="senha" name="senha" type="password"
-                   autocomplete="current-password" placeholder="Sua senha do SUAP" required>
-            <button type="button" id="togglePassword" aria-label="Mostrar senha">Mostrar</button>
-          </div>
-
-          <button class="submit-button" id="loginButton" type="submit">
-            Entrar com o SUAP
-            <span aria-hidden="true">→</span>
-          </button>
-        </form>
-
         <p class="access-note">
-          Usamos o SUAP só para confirmar quem você é. Sua senha não é guardada por este sistema.
+          Este site nunca vê a sua senha.
+          <a href="privacidade.html">Como tratamos seus dados</a>.
         </p>
       </div>
 

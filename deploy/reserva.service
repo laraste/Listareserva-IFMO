@@ -1,0 +1,18 @@
+# /etc/systemd/system/reserva.service
+[Unit]
+Description=Reserva IFRN
+After=network.target mariadb.service mysql.service
+
+[Service]
+User=reserva
+WorkingDirectory=/opt/reserva/backend
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

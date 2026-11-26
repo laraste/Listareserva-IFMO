@@ -1,57 +1,73 @@
 (async function () {
-  const { api, esc, toast, iniciarPagina, sair, dataBonita, NOMES_REFEICAO } = Reserva;
+  const {
+    api, etiqueta, toast, iniciarPagina, sair, avatar, paginador, dataBonita, hojeIso, nomesDosDias,
+    NOMES_REFEICAO, SITUACOES, CATEGORIAS
+  } = Reserva;
   const usuario = await iniciarPagina();
+  const $ = (id) => document.getElementById(id);
 
-  document.getElementById('perfilAvatar').textContent = usuario.nome.charAt(0).toUpperCase();
-  document.getElementById('perfilNome').textContent = usuario.nome;
-  document.getElementById('perfilMatricula').textContent = `Matrícula ${usuario.matricula}`;
-  document.getElementById('dNome').textContent = usuario.nome;
-  document.getElementById('dMatricula').textContent = usuario.matricula;
-  document.getElementById('dCampus').textContent = usuario.campus || '—';
-  document.getElementById('dCurso').textContent = usuario.curso || '—';
-  document.getElementById('logoutButton').addEventListener('click', sair);
+  $('perfilTopo').prepend(avatar(usuario, 'avatar-large'));
+  $('perfilNome').textContent = usuario.nome;
+  $('dMatricula').textContent = usuario.matricula;
+  $('dCampus').textContent = usuario.campus || '—';
+  $('dCurso').textContent = usuario.curso || '—';
+  $('dVinculo').textContent = usuario.tipo_usuario || '—';
+  $('logoutButton').addEventListener('click', sair);
 
   api('/api/reservas/hoje').then(d => {
-    document.getElementById('prioridadeTexto').textContent = d.prioridade
-      ? 'Você tem auxílio estudantil ativo neste ano e é atendido(a) com prioridade.'
-      : 'Nenhum auxílio estudantil ativo encontrado para este ano. Em caso de dúvida, procure o setor de reservas.';
+    for (const r of d.refeicoes) {
+      $(r.tipo === 'almoco' ? 'dPrioridadeAlmoco' : 'dPrioridadeJantar').textContent =
+        r.prioridade ? CATEGORIAS[r.prioridade] : 'Não';
+    }
+    // Mostra o que foi lido do horario do SUAP, para o estudante conferir.
+    if (d.contraturno_suap) {
+      const partes = Object.entries(d.contraturno_suap).filter(([, dias]) => dias.length)
+        .map(([tipo, dias]) => `${NOMES_REFEICAO[tipo].toLowerCase()}: ${nomesDosDias(dias.join(','))}`);
+      $('contraturno').textContent = partes.length
+        ? `Pelo seu horário no SUAP, você tem aula no contraturno (${partes.join(' · ')}). É atualizado cada vez que você entra.`
+        : 'Seu horário no SUAP não indica aula no contraturno. Se tiver, peça ao docente para incluir você.';
+    }
+    if (d.suspensao) {
+      $('avisos').innerHTML = `<div class="banner danger"><i class="bx bx-error-circle" aria-hidden="true"></i>
+        <p><strong>Reservas suspensas até ${dataBonita(d.suspensao.ate)}</strong> por faltas.</p></div>`;
+    }
   }).catch(() => {});
 
-  const selAno = document.getElementById('filtroAno');
-  const selTipo = document.getElementById('filtroTipo');
-  const tbody = document.getElementById('historico');
+  const selAno = $('filtroAno');
+  const selTipo = $('filtroTipo');
   let anosCarregados = false;
 
-  const ROTULO = { confirmada: 'Confirmada', espera: 'Em espera', cancelada: 'Cancelada' };
-
-  async function carregar() {
-    const q = new URLSearchParams();
+  async function carregar(pagina = 1) {
+    const q = new URLSearchParams({ pagina });
     if (selAno.value) q.set('ano', selAno.value);
     if (selTipo.value) q.set('tipo', selTipo.value);
     try {
       const d = await api('/api/reservas/minhas?' + q);
       if (!anosCarregados) {
-        const atual = new Date().getFullYear();
+        const atual = Number(hojeIso().slice(0, 4));
         const anos = [...new Set([atual, ...d.anos])].sort((a, b) => b - a);
         selAno.innerHTML = '<option value="">Todos os anos</option>' +
           anos.map(a => `<option value="${a}">${a}</option>`).join('');
         anosCarregados = true;
       }
-      tbody.innerHTML = d.reservas.length === 0
-        ? '<tr><td colspan="4">Nenhuma reserva encontrada.</td></tr>'
+      $('historico').innerHTML = d.reservas.length === 0
+        ? '<tr><td colspan="4" class="empty-cell">Nenhuma reserva encontrada.</td></tr>'
         : d.reservas.map(r => `
             <tr>
-              <td>${dataBonita(r.data_reserva)}</td>
-              <td>${NOMES_REFEICAO[r.tipo_refeicao]}</td>
+              <td class="nowrap">${dataBonita(r.data)}</td>
+              <td>${NOMES_REFEICAO[r.tipo]}</td>
               <td>${r.posicao ? r.posicao + 'º' : '—'}</td>
-              <td><span class="chip ${esc(r.situacao)}">${ROTULO[r.situacao]}</span>${r.prioridade ? ' ★' : ''}</td>
+              <td>${etiqueta(r.situacao, SITUACOES[r.situacao])}
+                ${r.prioridade ? etiqueta('prio', 'Prioridade') : ''}
+                ${r.presenca ? etiqueta(r.presenca, r.presenca === 'presente' ? 'Presente' : 'Falta') : ''}</td>
             </tr>`).join('');
+      paginador($('paginas'), d, carregar);
     } catch (err) {
       toast(err.message, 'erro');
     }
   }
 
-  selAno.addEventListener('change', carregar);
-  selTipo.addEventListener('change', carregar);
+  selAno.addEventListener('change', () => carregar());
+  selTipo.addEventListener('change', () => carregar());
   carregar();
 })().catch(() => {});

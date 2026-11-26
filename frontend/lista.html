@@ -1,166 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lista de espera | Reserva IFRN</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="lista.css">
+  <meta name="theme-color" content="#f1f7ef">
+  <title>Reservar | Reserva IFRN</title>
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <a href="lista.html" class="brand">
-      <span class="mascot"></span>
-      <span>Reserva <small>IFRN</small></span>
-    </a>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
 
-    <nav class="navigation" aria-label="Navegação principal">
-      <a href="lista.html" class="nav-link">
-    <i class="bx bx-home-alt-2"></i>
-    <span>Início</span>
-</a>
-
-<a href="lista.html" class="nav-link active" aria-current="page">
-    <i class="bx bx-food-menu"></i>
-    <span>Lista de espera</span>
-</a>
-
-<a href="posicao.html" class="nav-link">
-    <i class="bx bx-list-ol"></i>
-    <span>Minha posição</span>
-</a>
-
-<a href="perfil.html" class="nav-link">
-    <i class="bx bx-user"></i>
-    <span>Perfil</span>
-</a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <div class="notice">
-        <span class="notice-icon"><i class="bx bx-info-circle"></i></span>
-        <strong>Lista de reserva</strong>
-        <p>Reserve almoço e jantar e acompanhe sua posição na fila.</p>
-      </div>
-
-      <div class="sidebar-user">
-        <span class="avatar avatar-small">E</span>
-        <div>
-          <strong>Estudante IFRN</strong>
-          <small>Conta institucional</small>
-        </div>
-        <i class="bx bx-chevron-right"></i>
-      </div>
-    </div>
-  </aside>
-
-  <main class="main-content">
-    <button class="mobile-menu" id="mobileMenu"
-      type="button" aria-label="Abrir menu" aria-expanded="false">
-      <i class="bx bx-menu"></i>
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
     </button>
 
     <header class="page-header">
       <div>
         <span class="eyebrow">REFEIÇÕES DO CAMPUS</span>
-        <h1>Lista de espera</h1>
-        <p>Veja as inscrições de hoje e reserve sua refeição.</p>
+        <h1>Reservar refeição</h1>
+        <p>Veja as inscrições de hoje e entre na lista.</p>
       </div>
-
-      <div class="date-chip">
-        <i class="bx bx-calendar"></i>
-        <span id="currentDate"></span>
-      </div>
+      <div class="date-chip"><i class="bx bx-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
     </header>
 
-    <section class="info-banner">
-      <span class="info-icon"><i class="bx bx-info-circle"></i></span>
-      <div>
-        <strong>Como funciona?</strong>
-        <p>As inscrições abrem por 20 minutos antes de cada refeição. Quem tem auxílio estudantil tem prioridade na fila; as vagas são preenchidas por prioridade e depois por ordem de inscrição. Cada dia tem uma lista nova.</p>
-      </div>
+    <div id="avisos"></div>
+
+    <section class="grid grid-2" id="refeicoes" aria-label="Refeições de hoje" aria-live="polite">
+      <p class="muted">Carregando…</p>
     </section>
 
-    <section class="section-heading">
-      <div>
-        <h2>Escolha sua refeição</h2>
-        <p>Confira os horários de inscrição de cada período.</p>
-      </div>
-      <span class="timezone"><i class="bx bx-time-five"></i> Horário de Brasília</span>
+    <section class="banner">
+      <i class="bx bx-info-circle" aria-hidden="true"></i>
+      <p><strong>Como funciona:</strong> quem tem prioridade (auxílio alimentação, bolsa, grêmio ou aula no contraturno) vem
+  primeiro na fila; depois vale a ordem de inscrição. Enquanto as inscrições estão abertas, a posição é <strong>provisória</strong>. Quando elas encerram,
+      a lista é fechada e as primeiras posições, até o número de vagas, ficam confirmadas.
+      Estar na lista não garante a refeição.</p>
     </section>
 
-    <section class="meal-grid" aria-label="Períodos de refeição">
-      <article class="meal-card" data-meal="almoco">
-        <div class="meal-top">
-          <span class="meal-icon lunch-icon"><i class="bx bx-sun"></i></span>
-          <span class="period-tag">PERÍODO 1</span>
-        </div>
-
-        <h3>Almoço</h3>
-        <p class="meal-description">Lista de espera para a refeição do almoço.</p>
-
-        <div class="time-box">
-          <span class="time-label">Horário de inscrição</span>
-          <strong><i class="bx bx-time-five"></i> 12h às 12h20</strong>
-          <span class="time-help" data-info>Carregando…</span>
-        </div>
-
-        <div class="status-row">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Carregando…</span>
-        </div>
-
-        <a class="meal-button" href="cadastro.html?refeicao=almoco" data-botao>
-            <span>Consultar almoço</span> <i class="bx bx-right-arrow-alt"></i>
-          </a>
-      </article>
-
-      <article class="meal-card" data-meal="jantar">
-        <div class="meal-top">
-          <span class="meal-icon dinner-icon"><i class="bx bx-moon"></i></span>
-          <span class="period-tag">PERÍODO 2</span>
-        </div>
-
-        <h3>Jantar</h3>
-        <p class="meal-description">Lista de espera para a refeição do jantar.</p>
-
-        <div class="time-box">
-          <span class="time-label">Horário de inscrição</span>
-          <strong><i class="bx bx-time-five"></i> 18h às 18h20</strong>
-          <span class="time-help" data-info>Carregando…</span>
-        </div>
-
-        <div class="status-row">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text">Carregando…</span>
-        </div>
-
-        <a class="meal-button" href="cadastro.html?refeicao=jantar" data-botao>
-            <span>Consultar jantar</span> <i class="bx bx-right-arrow-alt"></i>
-          </a>
-      </article>
-    </section>
-
-    <section class="guidance-card">
-      <span class="guidance-icon"><i class="bx bx-bulb"></i></span>
-      <div>
-        <h2>Antes de solicitar sua inclusão</h2>
-        <p>Sua matrícula e sua prioridade (auxílio estudantil) são conferidas automaticamente a partir do seu login no SUAP. Estar na lista de espera não garante uma refeição: a refeição é confirmada conforme sua posição e o número de vagas do dia.</p>
-      </div>
-    </section>
-
-    <footer class="page-footer">
-      <span>Reserva IFRN</span>
-      <span class="footer-dot">•</span>
-      <span>Lista de espera do campus</span>
-    </footer>
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
   </main>
-
   <script src="js/common.js"></script>
   <script src="js/lista.js"></script>
 </body>

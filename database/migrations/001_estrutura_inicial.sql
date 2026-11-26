@@ -1,18 +1,5 @@
--- =============================================
--- Banco de Dados: Lista de Reserva IFRN (v2)
--- Requer MySQL 8+ ou MariaDB 10.2+ (usa funcoes de janela).
---
--- ATENCAO: esta versao reestrutura o banco. Se voce ja tem o banco
--- "lista_reserva" da versao anterior (so com dados de teste), apague-o antes:
---     DROP DATABASE lista_reserva;
--- =============================================
-
-CREATE DATABASE IF NOT EXISTS lista_reserva
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE lista_reserva;
-
+-- Estrutura inicial (a mesma da versao 2). Usa IF NOT EXISTS: em um banco que
+-- ja existe nada e recriado nem apagado.
 -- ---------------------------------------------
 -- Usuarios: preenchida automaticamente no login pelo SUAP.
 -- A senha NUNCA e guardada aqui (nem em lugar nenhum).

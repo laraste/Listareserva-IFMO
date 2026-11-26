@@ -576,59 +576,6 @@ h2 {
    FORMULÁRIO DE LOGIN (SUAP)
 ======================================== */
 
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.login-form label {
-  margin-top: 6px;
-  color: var(--green-800);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.login-form input {
-  width: 100%;
-  min-height: 47px;
-  padding: 11px 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--white);
-  color: var(--green-900);
-  font-family: inherit;
-  font-size: 13px;
-}
-
-.login-form input:focus {
-  outline: 3px solid var(--green-200);
-  border-color: var(--green-700);
-}
-
-.password-wrap {
-  position: relative;
-}
-
-.password-wrap input {
-  padding-right: 80px;
-}
-
-.password-wrap button {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  transform: translateY(-50%);
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--green-700);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .login-error {
   margin: 4px 0 0;
   padding: 10px 12px;
@@ -641,24 +588,6 @@ h2 {
 
 .login-error[hidden] {
   display: none;
-}
-
-.login-form .submit-button {
-  margin-top: 12px;
-  cursor: pointer;
-}
-
-.login-form .submit-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-/* ========================================
-   LOGIN COM BOTAO DO SUAP (OAuth2)
-======================================== */
-
-[hidden] {
-  display: none !important;
 }
 
 .suap-button {
@@ -678,3 +607,6 @@ h2 {
   line-height: 1.7;
   text-align: center;
 }
+
+[hidden] { display: none !important; }
+.access-note a { color: var(--green-700); }

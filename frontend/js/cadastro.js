@@ -1,39 +1,29 @@
 (async function () {
-  const { api, esc, toast, iniciarPagina } = Reserva;
+  const { api, confirmar, iniciarPagina, horaBonita, NOMES_REFEICAO, ICONES_REFEICAO, CATEGORIAS } = Reserva;
   await iniciarPagina();
 
   const tipo = new URLSearchParams(location.search).get('refeicao') === 'jantar' ? 'jantar' : 'almoco';
-  const jantar = tipo === 'jantar';
+  const nome = NOMES_REFEICAO[tipo];
+  const $ = (id) => document.getElementById(id);
 
-  document.getElementById('mealName').textContent = jantar ? 'Jantar' : 'Almoço';
-  document.getElementById('mealIcon').innerHTML = `<i class="bx ${jantar ? 'bx-moon' : 'bx-sun'}"></i>`;
-  document.getElementById('periodBadge').textContent = jantar ? 'PERÍODO 2' : 'PERÍODO 1';
+  $('mealName').textContent = nome;
+  $('mealIcon').className = `meal-icon ${tipo}`;
+  $('mealIcon').innerHTML = `<i class="bx ${ICONES_REFEICAO[tipo]}" aria-hidden="true"></i>`;
 
-  const form = document.getElementById('registrationForm');
-  const erro = document.getElementById('formError');
+  const form = $('registrationForm');
+  const erro = $('formError');
   const botao = form.querySelector('button[type="submit"]');
-
-  function mostrarErro(msg) { erro.textContent = msg; erro.hidden = false; }
+  const mostrarErro = (msg) => { erro.textContent = msg; erro.hidden = false; };
 
   let dados;
   try {
     dados = await api('/api/reservas/hoje');
   } catch (err) {
     mostrarErro(err.message);
-    botao.disabled = true;
     return;
   }
 
   const ref = dados.refeicoes.find(r => r.tipo === tipo);
-  document.getElementById('mealTime').textContent =
-    `${ref.janela.inicio.replace(':', 'h')} às ${ref.janela.fim.replace(':', 'h')}`;
-
-  document.getElementById('priorityTitle').textContent =
-    dados.prioridade ? 'Você tem prioridade' : 'Você participa da lista geral';
-  document.getElementById('priorityText').textContent =
-    dados.prioridade
-      ? 'Auxílio estudantil ativo: você é atendido(a) antes na fila.'
-      : 'Nenhum auxílio estudantil ativo encontrado para este ano. Se isso estiver errado, procure o setor de reservas.';
 
   // Ja reservou? vai direto para a posicao
   if (ref.minha_reserva && ref.minha_reserva.status === 'ativa') {
@@ -41,32 +31,45 @@
     return;
   }
 
-  if (!dados.pode_reservar) {
-    mostrarErro('Apenas estudantes podem reservar refeições.');
-    botao.disabled = true;
-  } else if (!ref.janela.aberta) {
+  $('mealTime').textContent =
+    `Inscrições das ${horaBonita(ref.janela.inicio)} às ${horaBonita(ref.janela.fim)}`;
+  $('priorityTitle').textContent = ref.prioridade
+    ? `Você tem prioridade: ${CATEGORIAS[ref.prioridade]}` : 'Você participa da lista geral';
+  $('priorityText').textContent = ref.prioridade
+    ? 'Você vem antes na fila nesta refeição.'
+    : 'Nenhuma prioridade encontrada para hoje. Se isso estiver errado, procure o Serviço Social.';
+
+  if (!ref.com_refeicao) mostrarErro(`Não há ${nome.toLowerCase()} hoje.`);
+  else if (dados.motivo_bloqueio) mostrarErro(dados.motivo_bloqueio);
+  else if (dados.suspensao) mostrarErro('Suas reservas estão suspensas por faltas. Procure o setor de reservas.');
+  else if (!ref.janela.aberta) {
     mostrarErro(ref.janela.estado === 'antes'
-      ? `As inscrições abrem às ${ref.janela.inicio.replace(':', 'h')}.`
+      ? `As inscrições abrem às ${horaBonita(ref.janela.inicio)}.`
       : 'As inscrições de hoje já encerraram.');
-    botao.disabled = true;
-  }
+  } else botao.disabled = false;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     erro.hidden = true;
+    const ok = await confirmar(`Confirmar inscrição no ${nome.toLowerCase()}?`,
+      'Reserve apenas se for comer. Se desistir, cancele dentro do prazo para a vaga ficar com outra pessoa.',
+      'Confirmar inscrição');
+    if (!ok) return;
     botao.disabled = true;
     try {
       const { reserva } = await api('/api/reservas', { method: 'POST', body: { tipo_refeicao: tipo } });
 
-      document.getElementById('successMeal').textContent = jantar ? 'jantar' : 'almoço';
-      document.getElementById('successMealSummary').textContent = jantar ? 'Jantar' : 'Almoço';
-      document.getElementById('successPriority').textContent = reserva.prioridade ? 'Sim (auxílio)' : 'Não (lista geral)';
-      document.getElementById('successPosition').textContent =
-        reserva.situacao === 'confirmada' ? `${reserva.posicao}º (dentro das vagas)` : `${reserva.posicao}º (lista de espera)`;
+      $('successMeal').textContent = nome;
+      $('successPriority').textContent = reserva.prioridade ? CATEGORIAS[reserva.categoria] : 'Não (lista geral)';
+      $('successPosition').textContent =
+        `${reserva.posicao}º — ${reserva.situacao === 'confirmada' ? 'dentro das vagas' : 'lista de espera'}`;
+      $('successNote').textContent = reserva.provisoria
+        ? `Posição provisória: o resultado sai quando as inscrições encerrarem, às ${horaBonita(ref.janela.fim)}.`
+        : '';
 
-      document.getElementById('registrationCard').hidden = true;
-      document.getElementById('successCard').hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('registrationCard').hidden = true;
+      $('successCard').hidden = false;
+      window.scrollTo({ top: 0 });
     } catch (err) {
       mostrarErro(err.message);
       if (err.status === 409) setTimeout(() => location.replace('posicao.html'), 1500);

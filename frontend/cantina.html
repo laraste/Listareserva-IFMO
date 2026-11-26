@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f7ef">
+  <title>Cantina | Reserva IFRN</title>
+  <link rel="stylesheet" href="vendor/poppins/400.css">
+  <link rel="stylesheet" href="vendor/poppins/600.css">
+  <link rel="stylesheet" href="vendor/poppins/700.css">
+  <link rel="stylesheet" href="vendor/boxicons/css/boxicons.min.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="img/mascote-pequeno.webp" type="image/webp">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="main-content" id="conteudo">
+    <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Abrir menu" aria-expanded="false">
+      <i class="bx bx-menu" aria-hidden="true"></i>
+    </button>
+
+    <header class="page-header">
+      <div>
+        <span class="eyebrow">ATENDIMENTO</span>
+        <h1>Presença na cantina</h1>
+        <p>Leia o QR do aluno ou digite a matrícula.</p>
+      </div>
+      <div class="date-chip"><i class="bx bx-calendar" aria-hidden="true"></i><span id="currentDate"></span></div>
+    </header>
+
+    <section class="panel">
+      <div class="form-row">
+        <label class="field"><span>Refeição</span><select id="refeicao"><option value="almoco">Almoço</option><option value="jantar">Jantar</option></select></label>
+      </div>
+      <form class="scan-form" id="presencaForm" autocomplete="off">
+        <input id="codigo" aria-label="Matrícula ou código do QR" placeholder="Matrícula ou leitor de código" maxlength="60" required>
+        <button class="button" type="submit">Registrar</button>
+        <button class="button secondary" type="button" id="camera" hidden><i class="bx bx-camera" aria-hidden="true"></i> <span>Usar câmera</span></button>
+      </form>
+      <video class="camera" id="video" playsinline muted hidden></video>
+    </section>
+
+    <div id="resultado" aria-live="assertive"></div>
+
+    <section class="grid grid-3">
+      <article class="panel stat"><p>Confirmados</p><strong id="nConfirmados">0</strong></article>
+      <article class="panel stat"><p>Já passaram</p><strong id="nPresentes">0</strong></article>
+      <article class="panel stat"><p>Em espera</p><strong id="nEspera">0</strong></article>
+    </section>
+
+    <section class="panel">
+      <h2>Lista de hoje</h2>
+      <p id="situacaoLista"></p>
+      <div class="form-row">
+        <input type="search" id="busca" placeholder="Buscar por nome ou matrícula" aria-label="Buscar na lista">
+        <button class="button secondary" type="button" id="encerrar">Encerrar presença (marcar faltas)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nº</th><th>Estudante</th><th>Situação</th><th></th></tr></thead>
+          <tbody id="lista"><tr><td colspan="4" class="empty-cell">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="page-footer">Reserva IFRN <span>•</span> Lista de reserva do campus</footer>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/cantina.js"></script>
+</body>
+</html>
