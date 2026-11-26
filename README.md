@@ -440,25 +440,3 @@ Valores que o sistema usa hoje e que **precisam ser confirmados**:
 | Quem envia as listas de bolsistas, auxílio e grêmio, e com que frequência? | A definir |
 | Quem é o contato de privacidade (LGPD)? | A preencher |
 
-## 🎤 Roteiro de apresentação
-
-Cerca de 10 minutos:
-
-1. **Problema** (1 min): vagas limitadas, prioridades e trabalho manual.
-2. **Entrada** (1 min): botão *Entrar com o SUAP* e segurança da senha.
-3. **Estudante** (2 min): reservar, confirmar, ver posição provisória.
-4. **Prioridades** (3 min): mostrar o Perfil com contraturno automático, enviar uma lista na aba Prioridades e uma lista de docente.
-5. **Cantina** (1 min): registrar presença e encerrar.
-6. **Serviço Social** (1 min): resumo do dia, calendário e planilha.
-7. **Próximos passos** (1 min): testes com o SUAP real, decisões e piloto.
-
-### Como preparar a demonstração
-
-1. Instale e configure o sistema, com o login do SUAP funcionando (veja [Instalação](#-instalação)).
-2. Em **Administração → Regras**, coloque poucas vagas (por exemplo, 2) para a lista de espera aparecer.
-3. Em **Administração → Calendário**, ajuste o horário de inscrição de hoje para começar agora e terminar em cerca de 5 minutos. Assim dá para mostrar inscrição, fechamento e cantina. Em fim de semana, marque também *Há refeição*.
-4. Peça a dois ou três colegas para entrarem com as próprias contas.
-5. Envie antes uma lista de prioridade com a matrícula de um deles.
-6. Ao final, restaure as regras e os horários.
-
-Se estiver sem internet, ou antes de o login do SUAP estar liberado, apresente as imagens deste documento.
