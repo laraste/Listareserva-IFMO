@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../db');
+const config = require('../config');
 const { exigirLogin, exigirAdmin } = require('../middleware/auth');
 const { TIPOS, hoje, dataValida, anoValido } = require('../lib/datas');
 const fila = require('../services/fila');
@@ -305,50 +306,25 @@ router.delete('/auxilios/:id', async (req, res) => {
 // ---------------------------------------------
 // Administradores
 // ---------------------------------------------
+// Nao ha cadastro de administrador no painel: quem entra no painel vem
+// direto da configuracao ADMIN_MATRICULAS do .env (ver config.js). Aqui
+// devolvemos essa lista apenas para exibicao.
 
 router.get('/administradores', async (req, res) => {
   try {
-    const [rows] = await pool.query(
-      `SELECT a.matricula, u.nome, a.criado_em
-         FROM administradores a LEFT JOIN usuarios u ON u.matricula = a.matricula
-        ORDER BY a.criado_em`
-    );
-    res.json({ administradores: rows });
+    const matriculas = config.adminMatriculas;
+    const [usuarios] = matriculas.length
+      ? await pool.query('SELECT matricula, nome FROM usuarios WHERE matricula IN (?)', [matriculas])
+      : [[]];
+    res.json({
+      administradores: matriculas.map(matricula => ({
+        matricula,
+        nome: (usuarios.find(u => u.matricula === matricula) || {}).nome || null
+      }))
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Erro ao buscar administradores.' });
-  }
-});
-
-router.post('/administradores', async (req, res) => {
-  const matricula = String(req.body?.matricula || '').trim();
-  if (!matriculaValida(matricula)) return res.status(400).json({ error: 'Matricula invalida.' });
-  try {
-    await pool.query(
-      'INSERT IGNORE INTO administradores (matricula, criado_por) VALUES (?, ?)',
-      [matricula, req.usuario.matricula]
-    );
-    await fila.registrarLog(req.usuario.matricula, 'adicionar_admin', matricula);
-    res.status(201).json({ message: 'Administrador adicionado.' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao adicionar administrador.' });
-  }
-});
-
-router.delete('/administradores/:matricula', async (req, res) => {
-  const matricula = req.params.matricula;
-  if (matricula === req.usuario.matricula) {
-    return res.status(400).json({ error: 'Voce nao pode remover a si mesmo.' });
-  }
-  try {
-    const [r] = await pool.query('DELETE FROM administradores WHERE matricula = ?', [matricula]);
-    if (r.affectedRows === 0) return res.status(404).json({ error: 'Administrador nao encontrado.' });
-    await fila.registrarLog(req.usuario.matricula, 'remover_admin', matricula);
-    res.json({ message: 'Administrador removido.' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Erro ao remover administrador.' });
   }
 });
 

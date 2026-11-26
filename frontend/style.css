@@ -652,3 +652,29 @@ h2 {
   opacity: 0.65;
   cursor: wait;
 }
+
+/* ========================================
+   LOGIN COM BOTAO DO SUAP (OAuth2)
+======================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.suap-button {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.suap-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.login-hint {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}

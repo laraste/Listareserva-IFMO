@@ -92,7 +92,18 @@
           na lista de espera.
         </p>
 
-        <form id="loginForm" class="login-form" novalidate>
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+
+        <button class="submit-button suap-button" id="suapButton" type="button" hidden>
+          Entrar com o SUAP
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <p class="login-hint" id="suapHint" hidden>
+          Você será levado para o suap.ifrn.edu.br para fazer login com a sua conta do IFRN.
+        </p>
+
+        <form id="loginForm" class="login-form" novalidate hidden>
           <label for="matricula">Matrícula</label>
           <input id="matricula" name="matricula" type="text" inputmode="numeric"
                  autocomplete="username" placeholder="Sua matrícula do SUAP" required>
@@ -103,8 +114,6 @@
                    autocomplete="current-password" placeholder="Sua senha do SUAP" required>
             <button type="button" id="togglePassword" aria-label="Mostrar senha">Mostrar</button>
           </div>
-
-          <p class="login-error" id="loginError" role="alert" hidden></p>
 
           <button class="submit-button" id="loginButton" type="submit">
             Entrar com o SUAP

@@ -20,7 +20,8 @@ const USUARIOS = {
   '900001': { senha: 'admin', nome: 'Setor Reservas', tipo: 'Servidor' },
   '2023001': { senha: 'a', nome: 'Aluno Um', tipo: 'Aluno' },
   '2023002': { senha: 'b', nome: 'Aluno Dois', tipo: 'Aluno' },
-  '2023003': { senha: 'c', nome: 'Aluno Tres (auxilio)', tipo: 'Aluno' }
+  '2023003': { senha: 'c', nome: 'Aluno Tres (auxilio)', tipo: 'Aluno' },
+  '2023004': { senha: 'd', nome: 'Aluno Quatro (auxilio antes do login)', tipo: 'Aluno' }
 };
 const suapFalso = http.createServer((req, res) => {
   let corpo = '';
@@ -89,7 +90,6 @@ test.before(async () => {
 
   pool = require('../db');
   const app = require('../server');
-  await pool.query("INSERT IGNORE INTO administradores (matricula) VALUES ('900001')");
   await new Promise(r => { servidor = app.listen(0, r); });
   base = `http://127.0.0.1:${servidor.address().port}`;
 });
@@ -242,4 +242,65 @@ test('logout limpa a sessao', async () => {
   const cookie = await logar('2023001');
   const out = await chamar('/api/auth/logout', { metodo: 'POST', cookie });
   assert.equal(out.status, 200);
+});
+
+test('fila do dia: lista as posicoes para o estudante logado', async () => {
+  const cookie = await logar('2023001');
+  const r = await chamar('/api/reservas/fila?tipo=almoco', { cookie });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.tipo, 'almoco');
+  assert.ok(typeof r.json.vagas === 'number');
+  assert.ok(Array.isArray(r.json.reservas));
+  for (const item of r.json.reservas) {
+    assert.ok(item.posicao >= 1);
+    assert.ok(item.nome);
+    assert.ok(typeof item.sou_eu === 'boolean');
+    assert.equal(Object.keys(item).includes('matricula'), false, 'nao expoe matricula');
+  }
+
+  // tipo invalido cai no padrao (almoco)
+  const padrao = await chamar('/api/reservas/fila?tipo=lanche', { cookie });
+  assert.equal(padrao.json.tipo, 'almoco');
+
+  // sem login nao ve a lista
+  assert.equal((await chamar('/api/reservas/fila')).status, 401);
+});
+
+test('prioridade vale mesmo antes do primeiro login do aluno', async () => {
+  const adm = await logar('900001');
+  const hojeStr = (await chamar('/api/reservas/hoje', { cookie: adm })).json.data;
+  const aux = await chamar('/api/admin/auxilios', {
+    metodo: 'POST', cookie: adm,
+    corpo: { ano: Number(hojeStr.slice(0, 4)), itens: [{ matricula: '2023004' }] }
+  });
+  assert.equal(aux.status, 201);
+
+  // o aluno ainda nao tem cadastro local: o auxilio fica guardado pela matricula
+  const [semCadastro] = await pool.query("SELECT id FROM usuarios WHERE matricula = '2023004'");
+  assert.equal(semCadastro.length, 0);
+
+  const cookie = await logar('2023004');
+  const hoje = (await chamar('/api/reservas/hoje', { cookie })).json;
+  assert.equal(hoje.prioridade, true);
+});
+
+test('so a matricula configurada como admin entra no painel', async () => {
+  const adm = await logar('900001');
+  assert.equal((await chamar('/api/auth/me', { cookie: adm })).json.usuario.admin, true);
+
+  const aluno = await logar('2023001');
+  const me = await chamar('/api/auth/me', { cookie: aluno });
+  assert.equal(me.json.usuario.admin, false);
+  assert.equal((await chamar('/api/admin/resumo', { cookie: aluno })).status, 403);
+
+  // a lista de administradores vem do .env e e somente leitura
+  const lista = await chamar('/api/admin/administradores', { cookie: adm });
+  assert.equal(lista.status, 200);
+  assert.deepEqual(lista.json.administradores.map(a => a.matricula), ['900001']);
+
+  // nao ha cadastro de administrador pelo painel
+  const add = await chamar('/api/admin/administradores', {
+    metodo: 'POST', cookie: adm, corpo: { matricula: '2023001' }
+  });
+  assert.equal(add.status, 404);
 });

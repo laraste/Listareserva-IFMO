@@ -21,8 +21,12 @@ function encerrarSessao(res) {
   res.clearCookie(COOKIE, { path: '/' });
 }
 
+function ehAdmin(matricula) {
+  return config.adminMatriculas.includes(String(matricula || '').trim());
+}
+
 // Carrega o usuario logado (ou responde 401). Confere no banco a cada
-// requisicao, entao remover um administrador tem efeito imediato.
+// requisicao, entao o acesso administrativo pode ser revogado no .env.
 async function exigirLogin(req, res, next) {
   try {
     const token = req.cookies?.[COOKIE];
@@ -38,9 +42,8 @@ async function exigirLogin(req, res, next) {
 
     const [rows] = await pool.query(
       `SELECT u.id, u.matricula, u.nome, u.email, u.campus, u.curso, u.foto_url,
-              u.tipo_usuario, a.matricula IS NOT NULL AS admin
+              u.tipo_usuario
          FROM usuarios u
-         LEFT JOIN administradores a ON a.matricula = u.matricula
         WHERE u.id = ?`,
       [payload.uid]
     );
@@ -48,7 +51,7 @@ async function exigirLogin(req, res, next) {
       encerrarSessao(res);
       return res.status(401).json({ error: 'Sessao invalida. Entre novamente.' });
     }
-    req.usuario = { ...rows[0], admin: !!rows[0].admin };
+    req.usuario = { ...rows[0], admin: ehAdmin(rows[0].matricula) };
     next();
   } catch (err) {
     next(err);
@@ -62,4 +65,4 @@ function exigirAdmin(req, res, next) {
   next();
 }
 
-module.exports = { emitirSessao, encerrarSessao, exigirLogin, exigirAdmin };
+module.exports = { emitirSessao, encerrarSessao, exigirLogin, exigirAdmin, ehAdmin };

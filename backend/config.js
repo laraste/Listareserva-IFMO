@@ -22,16 +22,33 @@ if (!jwtSecret) {
   console.warn('[aviso] JWT_SECRET nao definido: usando chave temporaria (os logins caem a cada reinicio).');
 }
 
+const porta = process.env.PORT || 3000;
+
+// Unica fonte de verdade de quem e administrador. Ninguem entra por cadastro
+// no painel: a lista vem do ambiente (e tem um padrao fixo do campus).
+const adminMatriculas = (process.env.ADMIN_MATRICULAS || '20231024010002')
+  .split(',').map(s => s.trim()).filter(Boolean);
+
+const suapUrl = (process.env.SUAP_URL || 'https://suap.ifrn.edu.br').replace(/\/+$/, '');
+const suapClientId = (process.env.SUAP_CLIENT_ID || '').trim();
+const suapClientSecret = (process.env.SUAP_CLIENT_SECRET || '').trim();
+
 module.exports = {
   producao,
-  porta: process.env.PORT || 3000,
+  porta,
   jwtSecret,
   sessaoHoras: Number(process.env.SESSAO_HORAS) || 8,
-  suapUrl: (process.env.SUAP_URL || 'https://suap.ifrn.edu.br').replace(/\/+$/, ''),
+  suapUrl,
   fuso: process.env.FUSO || 'America/Fortaleza',
   validarJanela: process.env.VALIDAR_JANELA !== 'false',
-  adminMatriculas: (process.env.ADMIN_MATRICULAS || '')
-    .split(',').map(s => s.trim()).filter(Boolean),
+  adminMatriculas,
+
+  // Login com botao "Entrar com o SUAP" (OAuth2). So fica ativo quando a
+  // aplicacao esta cadastrada no SUAP e as chaves estao no .env.
+  suapClientId,
+  suapClientSecret,
+  suapRedirectUri: (process.env.SUAP_REDIRECT_URI || `http://localhost:${porta}/api/auth/suap/callback`).trim(),
+  suapOAuthAtivo: Boolean(suapClientId && suapClientSecret),
   // minutos desde 00:00
   janelas: {
     almoco: lerJanela(process.env.JANELA_ALMOCO, '12:00-12:20'),

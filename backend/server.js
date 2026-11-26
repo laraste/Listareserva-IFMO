@@ -35,23 +35,12 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Erro interno do servidor.' });
 });
 
-async function semearAdministradores() {
-  for (const matricula of config.adminMatriculas) {
-    await pool.query(
-      'INSERT IGNORE INTO administradores (matricula, criado_por) VALUES (?, ?)',
-      [matricula, 'env']
-    );
-  }
-  const [rows] = await pool.query('SELECT COUNT(*) AS n FROM administradores');
-  if (rows[0].n === 0) {
-    console.warn('[aviso] Nenhum administrador cadastrado. Defina ADMIN_MATRICULAS no .env.');
-  }
-}
-
 async function iniciar() {
   try {
     await pool.query('SELECT 1');
-    await semearAdministradores();
+    if (config.adminMatriculas.length === 0) {
+      console.warn('[aviso] Nenhum administrador configurado. Defina ADMIN_MATRICULAS no .env.');
+    }
   } catch (err) {
     console.error('Nao foi possivel usar o banco de dados:', err.message);
     console.error('Confira o .env e se o schema.sql foi importado.');

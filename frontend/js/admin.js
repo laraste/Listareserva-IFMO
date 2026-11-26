@@ -230,32 +230,15 @@
   });
 
   // ------------------------------------------------ administradores
+  // Lista fixa vinda do servidor: nao ha cadastro nem remocao pelo painel.
   async function carregarAdmins() {
     const { administradores } = await api('/api/admin/administradores');
-    $('adminTable').innerHTML = administradores.map(a => `<tr>
-      <td>${esc(a.matricula)}</td><td>${esc(a.nome || '(ainda não entrou no sistema)')}</td>
-      <td>${a.matricula === usuario.matricula ? 'você'
-        : `<button class="link-danger" data-remover-admin="${esc(a.matricula)}">Remover</button>`}</td></tr>`).join('');
+    $('adminTable').innerHTML = administradores.length === 0
+      ? '<tr><td colspan="2" class="empty-cell">Nenhum administrador configurado.</td></tr>'
+      : administradores.map(a => `<tr>
+          <td>${esc(a.matricula)}${a.matricula === usuario.matricula ? ' (você)' : ''}</td>
+          <td>${esc(a.nome || '(ainda não entrou no sistema)')}</td></tr>`).join('');
   }
-
-  $('adminForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      await api('/api/admin/administradores', { method: 'POST', body: { matricula: $('adminMatricula').value.trim() } });
-      $('adminMatricula').value = '';
-      toast('Administrador adicionado.');
-      carregarAdmins();
-    } catch (err) { toast(err.message, 'erro'); }
-  });
-
-  $('adminTable').addEventListener('click', async (e) => {
-    const m = e.target.dataset.removerAdmin;
-    if (!m || !confirm(`Remover o acesso administrativo de ${m}?`)) return;
-    try {
-      await api(`/api/admin/administradores/${encodeURIComponent(m)}`, { method: 'DELETE' });
-      carregarAdmins();
-    } catch (err) { toast(err.message, 'erro'); }
-  });
 
   // ------------------------------------------------ cancelar lista
   $('resetButton').addEventListener('click', async () => {

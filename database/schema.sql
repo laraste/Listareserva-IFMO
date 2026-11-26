@@ -32,20 +32,9 @@ CREATE TABLE IF NOT EXISTS usuarios (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------
--- Administradores (setor de reservas): identificados pela matricula SUAP.
--- Eles entram pelo mesmo login do SUAP; quem esta nesta tabela ve o painel.
--- O primeiro administrador vem da variavel ADMIN_MATRICULAS do .env.
--- ---------------------------------------------
-CREATE TABLE IF NOT EXISTS administradores (
-    matricula VARCHAR(20) NOT NULL PRIMARY KEY,
-    criado_por VARCHAR(20) NULL,
-    criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
--- ---------------------------------------------
 -- Auxilio estudantil: quem tem direito a prioridade, por ano.
--- Guardado por matricula para o setor poder cadastrar a lista antes
--- do aluno fazer o primeiro login.
+-- Guardado por matricula para o setor poder cadastrar a lista ANTES do
+-- aluno fazer o primeiro login: assim que ele entrar, ja tem prioridade.
 -- ---------------------------------------------
 CREATE TABLE IF NOT EXISTS auxilios (
     id INT AUTO_INCREMENT PRIMARY KEY,

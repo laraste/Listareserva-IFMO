@@ -101,7 +101,10 @@
 
     const { usuario } = await api('/api/auth/me');
 
-    if (admin && !usuario.admin) {
+    // So a matricula configurada como administradora entra no painel.
+    const eAdmin = usuario.admin === true;
+
+    if (admin && !eAdmin) {
       window.location.href = 'lista.html';
       throw new Error('Acesso restrito.');
     }
@@ -113,12 +116,12 @@
       const nome = bloco.querySelector('strong');
       if (nome) nome.textContent = usuario.nome;
       const detalhe = bloco.querySelector('small');
-      if (detalhe) detalhe.textContent = usuario.admin ? 'Setor de reservas' : `Matrícula ${usuario.matricula}`;
+      if (detalhe) detalhe.textContent = eAdmin ? 'Setor de reservas' : `Matrícula ${usuario.matricula}`;
     }
 
     // Link do painel so para administradores
     const nav = document.querySelector('.navigation');
-    if (nav && usuario.admin && !nav.querySelector('a[href="admin.html"]')) {
+    if (nav && eAdmin && !nav.querySelector('a[href="admin.html"]')) {
       const link = document.createElement('a');
       link.href = 'admin.html';
       link.className = 'nav-link';

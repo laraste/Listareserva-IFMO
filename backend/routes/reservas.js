@@ -75,6 +75,38 @@ router.get('/minhas', async (req, res) => {
   }
 });
 
+// GET /api/reservas/fila?tipo=almoco|jantar -> lista do dia com as posicoes
+// Visivel para qualquer estudante logado (e a fila que aparece em
+// "Minha posicao"). Nao devolve matricula nem dados de contato.
+router.get('/fila', async (req, res) => {
+  const tipo = TIPOS.includes(req.query.tipo) ? req.query.tipo : 'almoco';
+  try {
+    const data = hoje();
+    const [lista, vagas] = await Promise.all([
+      fila.consultar({ data, tipo }),
+      fila.vagasDoDia(data)
+    ]);
+
+    const ativas = lista.filter(r => r.status === 'ativa');
+    res.json({
+      data,
+      tipo,
+      vagas: vagas[tipo]?.vagas || 0,
+      inscritos: ativas.length,
+      reservas: ativas.map(r => ({
+        posicao: r.posicao,
+        nome: r.nome,
+        prioridade: r.prioridade,
+        situacao: r.situacao,
+        sou_eu: r.usuario_id === req.usuario.id
+      }))
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Erro ao buscar a lista de posicoes.' });
+  }
+});
+
 // POST /api/reservas  { tipo_refeicao } -> reserva para HOJE
 // O usuario vem da sessao; a prioridade e decidida pelo servidor (auxilio).
 router.post('/', async (req, res) => {

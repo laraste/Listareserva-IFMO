@@ -1,8 +1,13 @@
-// Login com a conta do SUAP (validada pelo servidor).
+// Login com a conta do SUAP.
+// Caminho principal: botao que manda o navegador para o SUAP (OAuth2).
+// Caminho reserva: matricula + senha, validada pelo servidor (usado quando o
+// OAuth2 ainda nao esta configurado ou quando o SUAP devolve o usuario aqui).
 const form = document.getElementById('loginForm');
 const erro = document.getElementById('loginError');
 const botao = document.getElementById('loginButton');
 const senha = document.getElementById('senha');
+const botaoSuap = document.getElementById('suapButton');
+const dicaSuap = document.getElementById('suapHint');
 
 function mostrarErro(msg) {
   erro.textContent = msg;
@@ -16,15 +21,47 @@ document.getElementById('togglePassword').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-label', mostrando ? 'Mostrar senha' : 'Ocultar senha');
 });
 
+botaoSuap.addEventListener('click', () => {
+  botaoSuap.disabled = true;
+  window.location.href = '/api/auth/suap';
+});
+
 // Quem ja esta logado vai direto para a lista.
 fetch('/api/auth/me', { credentials: 'same-origin' })
   .then(r => r.ok ? r.json() : null)
   .then(d => { if (d?.usuario) window.location.replace('lista.html'); })
   .catch(() => {});
 
-if (new URLSearchParams(location.search).get('sessao') === 'expirada') {
-  mostrarErro('Sua sessão expirou. Entre novamente.');
-}
+const params = new URLSearchParams(location.search);
+const MENSAGENS = {
+  expirada: 'Sua sessão expirou. Entre novamente.',
+  state: 'Não foi possível concluir o login. Tente novamente.',
+  suap: 'O SUAP não respondeu ao login. Tente novamente em instantes.',
+  'nao-configurado': 'O login com o SUAP ainda não está configurado no servidor.',
+  dados: 'Não foi possível ler seus dados no SUAP.'
+};
+
+if (params.get('sessao') === 'expirada') mostrarErro(MENSAGENS.expirada);
+
+// Decide entre o botao do SUAP e o formulario de matricula/senha.
+fetch('/api/auth/suap/disponivel', { credentials: 'same-origin' })
+  .then(r => (r.ok ? r.json() : { disponivel: false }))
+  .catch(() => ({ disponivel: false }))
+  .then(({ disponivel }) => {
+    const motivo = params.get('login');
+    if (motivo && MENSAGENS[motivo]) mostrarErro(MENSAGENS[motivo]);
+
+    if (disponivel && !motivo) {
+      botaoSuap.hidden = false;
+      dicaSuap.hidden = false;
+      form.hidden = true;
+    } else {
+      form.hidden = false;
+      if (disponivel && motivo) {
+        mostrarErro(`${MENSAGENS[motivo]} Você também pode entrar com matrícula e senha abaixo.`);
+      }
+    }
+  });
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
